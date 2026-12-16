@@ -6,7 +6,6 @@ import {
   IconCalendarOff,
   IconHomeSearch,
   IconLayoutGrid,
-  IconAdjustmentsOff,
 } from '@tabler/icons-react';
 import { spaceGrotesk } from '@/lib/fonts';
 import { describeFilters } from './ActiveFiltersBar';
@@ -27,10 +26,10 @@ const NoResults = ({ filters, isLoading, onRelax, onClear }: NoResultsProps) => 
   const searched = describeFilters(filters);
 
   const suggestions = [
-    filters.city && {
-      label: 'Buscar en todas las ciudades',
+    filters.destination && {
+      label: 'Buscar en todos los destinos',
       icon: IconBuildingSkyscraper,
-      values: { ...filters, city: undefined },
+      values: { ...filters, destination: undefined },
     },
     filters.checkIn &&
       filters.checkOut && {
@@ -38,11 +37,6 @@ const NoResults = ({ filters, isLoading, onRelax, onClear }: NoResultsProps) => 
         icon: IconCalendarOff,
         values: { ...filters, checkIn: undefined, checkOut: undefined },
       },
-    (filters.numberOfBedrooms || filters.numberOfBathrooms) && {
-      label: 'Sin mínimo de habitaciones y baños',
-      icon: IconAdjustmentsOff,
-      values: { ...filters, numberOfBedrooms: undefined, numberOfBathrooms: undefined },
-    },
   ].filter(Boolean) as { label: string; icon: typeof IconHomeSearch; values: PropertyFiltersValues }[];
 
   return (

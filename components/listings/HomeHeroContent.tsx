@@ -1,16 +1,13 @@
 import { spaceGrotesk } from '@/lib/fonts';
+import { getDestinationOptions } from '@/lib/catalog';
 import HomeSearchForm from './HomeSearchForm';
-
-interface HomeHeroContentProps {
-  cities: string[];
-}
 
 // The headline and search rise in with CSS animations (app/globals.css,
 // .animate-hero-*), not framer-motion: they start with the first paint of the
 // server HTML instead of waiting for JavaScript to load and hydrate, which is
 // what kept Lighthouse's "largest contentful paint" late. Same motion and
 // timing as before: they come in just as the curtain opens.
-const HomeHeroContent = ({ cities }: HomeHeroContentProps) => {
+const HomeHeroContent = () => {
   return (
     <div className='relative z-10 flex min-h-[85dvh] flex-col items-center justify-center gap-8 px-4 py-16 text-center sm:px-8'>
       <div className='animate-hero-from-above flex flex-col items-center gap-4'>
@@ -23,7 +20,7 @@ const HomeHeroContent = ({ cities }: HomeHeroContentProps) => {
       </div>
 
       <div className='animate-hero-from-below w-full max-w-3xl'>
-        <HomeSearchForm cities={cities} />
+        <HomeSearchForm destinationOptions={getDestinationOptions()} />
       </div>
     </div>
   );

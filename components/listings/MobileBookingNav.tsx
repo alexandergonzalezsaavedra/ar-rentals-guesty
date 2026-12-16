@@ -17,6 +17,8 @@ const WHATSAPP_NUMBER = '573143593612';
 
 interface MobileBookingNavProps {
   title: string;
+  /** The property's page in the booking engine (Kunas). */
+  bookingUrl: string;
   hasDescription: boolean;
   hasAmenities: boolean;
   hasLocation: boolean;
@@ -24,6 +26,7 @@ interface MobileBookingNavProps {
 
 const MobileBookingNav = ({
   title,
+  bookingUrl,
   hasDescription,
   hasAmenities,
   hasLocation,
@@ -89,7 +92,7 @@ const MobileBookingNav = ({
         </div>
       </div>
 
-      {/* The two actions that matter most sit raised in the middle: book, or ask on WhatsApp. */}
+      {/* The two actions that matter most sit raised in the middle: ask on WhatsApp, or book. */}
       <div className='absolute bottom-[calc(1.75rem+env(safe-area-inset-bottom))] left-1/2 flex -translate-x-1/2 items-center gap-3'>
         <a
           href={whatsappHref}
@@ -100,14 +103,13 @@ const MobileBookingNav = ({
         >
           <IconBrandWhatsapp size={26} />
         </a>
-        <button
-          type='button'
-          onClick={() => scrollToPropertySection('booking-widget')}
-          aria-label='Ir a reservar'
+        <a
+          href={bookingUrl}
+          aria-label='Ver disponibilidad y reservar'
           className='flex size-14 items-center justify-center rounded-full bg-primary text-white shadow-lg ring-4 ring-background active:scale-95'
         >
           <IconCalendarCheck size={24} />
-        </button>
+        </a>
       </div>
     </motion.nav>
   );

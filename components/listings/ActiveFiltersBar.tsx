@@ -28,12 +28,10 @@ export function describeFilters(filters: PropertyFiltersValues): string[] {
     filters.checkIn && filters.checkOut ? `${formatDay(filters.checkIn)} – ${formatDay(filters.checkOut)}` : null;
 
   return [
-    filters.city,
+    filters.destination,
     dates,
     plural(filters.adults, 'adulto', 'adultos'),
     plural(filters.children, 'niño', 'niños'),
-    plural(filters.numberOfBedrooms, 'habitación', 'habitaciones'),
-    plural(filters.numberOfBathrooms, 'baño', 'baños'),
   ].filter((label): label is string => Boolean(label));
 }
 

@@ -2,13 +2,12 @@
 
 import { useState, type ComponentType, type ReactNode } from 'react';
 import Link from 'next/link';
-import { Button, Checkbox, Modal, ModalBody, ModalContent, ModalFooter, ModalHeader, Spinner } from '@heroui/react';
+import { Button, Modal, ModalBody, ModalContent, ModalFooter, ModalHeader, Spinner } from '@heroui/react';
 import {
   IconActivity,
   IconCookie,
   IconHeart,
   IconMapPin,
-  IconReceipt,
   IconTrash,
   IconUserCircle,
 } from '@tabler/icons-react';
@@ -53,7 +52,6 @@ const Empty = ({ children }: { children: ReactNode }) => <p className='text-defa
 const MyData = () => {
   const data = useVaivenStorage();
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
-  const [includePending, setIncludePending] = useState(false);
   const [isLocating, setIsLocating] = useState(false);
 
   if (!data) {
@@ -76,9 +74,8 @@ const MyData = () => {
   };
 
   const handleDelete = () => {
-    clearStoredData({ includePending });
+    clearStoredData();
     setIsDeleteOpen(false);
-    setIncludePending(false);
   };
 
   return (
@@ -199,7 +196,7 @@ const MyData = () => {
           ) : (
             <Empty>
               {consent.categories.personalData
-                ? 'Se guardarán cuando hagas una reserva, para completar el formulario la próxima vez.'
+                ? 'Aún no hay datos de contacto guardados.'
                 : 'No guardamos tus datos de contacto (cookies de datos personales desactivadas).'}
             </Empty>
           )}
@@ -286,22 +283,6 @@ const MyData = () => {
           )}
         </Section>
 
-        <Section
-          icon={IconReceipt}
-          title='Pagos pendientes'
-        >
-          {data.reservacionesPendientes.length > 0 ? (
-            <ul className='flex flex-col gap-1'>
-              {data.reservacionesPendientes.map((reservation) => (
-                <li key={reservation.confirmationCode}>
-                  <span className='font-mono text-xs'>{reservation.confirmationCode}</span> · {reservation.listingTitle}
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <Empty>No tienes pagos pendientes.</Empty>
-          )}
-        </Section>
       </div>
 
       <p className='mt-6 text-center text-xs text-default-400'>
@@ -321,17 +302,6 @@ const MyData = () => {
               Se borrarán tus preferencias de cookies, favoritos, datos de contacto, ubicación y actividad guardados en
               este navegador. Esta acción no se puede deshacer.
             </p>
-            {data.reservacionesPendientes.length > 0 && (
-              <Checkbox
-                isSelected={includePending}
-                onValueChange={setIncludePending}
-                size='sm'
-              >
-                <span className='text-sm'>
-                  Eliminar también mis pagos pendientes (ya no podrás volver a ellos desde este sitio)
-                </span>
-              </Checkbox>
-            )}
           </ModalBody>
           <ModalFooter>
             <Button

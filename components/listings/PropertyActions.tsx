@@ -4,11 +4,11 @@ import { useRef } from 'react';
 import { IconHeart, IconHeartFilled } from '@tabler/icons-react';
 import { useFavorites } from '@/hooks/favorites/useFavorites';
 import { useCustomToast } from '@/hooks/toast/useCustomToast';
-import type { GuestyListingDetail } from '@/lib/guesty/listings';
+import type { Property } from '@/lib/properties';
 import ShareButton from './ShareButton';
 
 interface PropertyActionsProps {
-  listing: GuestyListingDetail;
+  listing: Property;
 }
 
 // Share and favorite buttons for a property. The page shows them in more than
@@ -18,7 +18,7 @@ const PropertyActions = ({ listing }: PropertyActionsProps) => {
   const { isFavorite, toggle } = useFavorites();
   const { favoriteProperty } = useCustomToast();
   const favoriteButtonRef = useRef<HTMLButtonElement>(null);
-  const isFav = isFavorite(listing._id);
+  const isFav = isFavorite(listing.id);
 
   const handleToggleFavorite = () => {
     favoriteProperty(isFav, listing.title, favoriteButtonRef);

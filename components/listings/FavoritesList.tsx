@@ -41,7 +41,7 @@ const FavoritesList = () => {
     <div className='grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 justify-center'>
       {listings.map((listing, index) => (
         <PropertyCard
-          key={listing._id}
+          key={listing.id}
           listing={listing}
           index={index}
         />

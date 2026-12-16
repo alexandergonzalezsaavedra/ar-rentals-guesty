@@ -7,25 +7,24 @@ import {
   IconBath,
   IconBed,
   IconChevronDown,
-  IconStarFilled,
   IconUsers,
 } from '@tabler/icons-react';
 import { EASE_BRAND } from '@/lib/easing';
-import type { GuestyListingDetail } from '@/lib/guesty/listings';
+import type { Property } from '@/lib/properties';
 import DotArrowLabel from './DotArrowLabel';
 import PropertyActions from './PropertyActions';
 
 interface PropertyHeroProps {
-  listing: GuestyListingDetail;
+  listing: Property;
+  /** The property's page in the booking engine (Kunas). */
+  bookingUrl: string;
 }
 
 function scrollToId(id: string) {
   document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
 }
 
-const PropertyHero = ({ listing }: PropertyHeroProps) => {
-  const ratingAvg = listing.reviews.avg;
-
+const PropertyHero = ({ listing, bookingUrl }: PropertyHeroProps) => {
   return (
     <section
       id='property-hero'
@@ -50,15 +49,6 @@ const PropertyHero = ({ listing }: PropertyHeroProps) => {
           animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
           transition={{ duration: 2, delay: 0.05, ease: EASE_BRAND }}
         >
-          {/* {ratingAvg !== null && listing.reviews.total > 0 && (
-            <span className='flex items-center gap-1.5 rounded-full bg-white/90 px-4 py-1.5 text-sm font-semibold text-default-900 shadow'>
-              <IconStarFilled
-                size={14}
-                className='text-warning'
-              />
-              {ratingAvg.toFixed(1)} · {listing.reviews.total} reseñas
-            </span>
-          )} */}
 
           <h1 className='max-w-3xl text-3xl leading-tight font-bold text-white uppercase drop-shadow-lg sm:text-5xl'>
             {listing.title}
@@ -117,15 +107,27 @@ const PropertyHero = ({ listing }: PropertyHeroProps) => {
             </span>
           </div>
 
-          <Button
-            color='primary'
-            radius='full'
-            size='lg'
-            className='group px-8 font-bold text-white'
-            onPress={() => scrollToId('booking-widget')}
-          >
-            <DotArrowLabel>Ver disponibilidad</DotArrowLabel>
-          </Button>
+          <div className='flex flex-wrap items-center justify-center gap-3'>
+            <Button
+              as='a'
+              href={bookingUrl}
+              color='primary'
+              radius='full'
+              size='lg'
+              className='group px-8 font-bold text-white'
+            >
+              <DotArrowLabel>Ver disponibilidad y reservar</DotArrowLabel>
+            </Button>
+            <Button
+              variant='bordered'
+              radius='full'
+              size='lg'
+              className='border-white/70 px-8 font-bold text-white backdrop-blur-sm hover:bg-white/10'
+              onPress={() => scrollToId('property-overview')}
+            >
+              Conocer el alojamiento
+            </Button>
+          </div>
         </motion.div>
       </div>
 

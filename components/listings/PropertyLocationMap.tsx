@@ -16,7 +16,7 @@ interface PropertyLocationMapProps {
   address: string;
 }
 
-// Guesty's default marker relies on image URLs that don't resolve under a
+// Leaflet's default marker relies on image URLs that don't resolve under a
 // bundler, so we draw our own pin instead of fighting Leaflet's default icon.
 // Red pin with two rings pulsing out from its tip, so the property stands out
 // against the map tiles. The pulse styles live in globals.css (.map-pin-*).

@@ -1,9 +1,9 @@
 import type { MetadataRoute } from 'next';
-import { listAllListings } from '@/lib/guesty/listings';
-import { buildCitySlug, buildTitleSlug } from '@/lib/guesty/slug';
+import { listProperties } from '@/lib/catalog';
+import { propertyPath } from '@/lib/properties';
 import { SITE_URL } from '@/lib/site';
 
-// Rebuilt at most once an hour, so new Guesty listings show up without a deploy.
+// Rebuilt at most once an hour, so new properties show up without a deploy.
 export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -18,18 +18,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ];
 
   try {
-    const { results } = await listAllListings({});
-
-    for (const listing of results) {
+    for (const property of await listProperties()) {
       pages.push({
-        url: `${SITE_URL}/alojamiento/${buildCitySlug(listing)}/${buildTitleSlug(listing)}`,
+        url: `${SITE_URL}${propertyPath(property)}`,
         changeFrequency: 'weekly',
         priority: 0.8,
       });
     }
   } catch (error) {
-    // Without Guesty the static pages are still worth listing.
-    console.error('sitemap: failed to load Guesty listings', error);
+    // Without the catalog the static pages are still worth listing.
+    console.error('sitemap: failed to load properties', error);
   }
 
   return pages;

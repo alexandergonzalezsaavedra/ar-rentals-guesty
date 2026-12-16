@@ -34,7 +34,7 @@ export default function LugaresTuristicosPage() {
           <ScrollLine />
           <div className='text-center'>
             <Link
-              href='/alojamiento?city=Santa+Marta'
+              href='/alojamiento?destino=Santa+Marta'
               className='inline-flex items-center gap-1.5 rounded-full border border-primary/25 bg-primary/10 px-4 py-1.5 font-mono text-xs font-semibold tracking-[0.14em] text-primary uppercase transition-colors duration-300 ease-brand hover:bg-primary hover:text-white'
             >
               <IconMapPin size={14} />

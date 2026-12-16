@@ -132,7 +132,7 @@ export function trackPropertyView(listing: Parameters<typeof toStoredProperty>[0
 
   updateStorage((data) => {
     const now = toStoredDate();
-    const existing = data.masVistos.find((view) => view.id === listing._id);
+    const existing = data.masVistos.find((view) => view.id === listing.id);
 
     // React runs effects twice in development: a repeat within 2 s isn't a new view.
     if (existing && msSince(existing.ultimaVisita) < 2000) return;
@@ -145,7 +145,7 @@ export function trackPropertyView(listing: Parameters<typeof toStoredProperty>[0
     };
 
     // Most recently viewed last; the oldest drop off past MAX_PROPERTIES.
-    data.masVistos = [...data.masVistos.filter((view) => view.id !== listing._id), entry].slice(-MAX_PROPERTIES);
+    data.masVistos = [...data.masVistos.filter((view) => view.id !== listing.id), entry].slice(-MAX_PROPERTIES);
   });
 }
 

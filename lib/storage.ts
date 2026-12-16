@@ -1,7 +1,5 @@
 import { toStoredDate, type StoredDate } from '@/lib/dates';
-import type { GuestyListing } from '@/lib/guesty/listings';
-import { buildCitySlug, buildTitleSlug } from '@/lib/guesty/slug';
-import type { PendingReservation } from '@/lib/pendingReservation';
+import { propertyPath, type Property } from '@/lib/properties';
 
 // Everything the site keeps in the visitor's browser lives under one
 // localStorage key, as one flat JSON object, so it can be read (and later sent
@@ -20,7 +18,6 @@ import type { PendingReservation } from '@/lib/pendingReservation';
 //   dispositivo: [{ userAgent, browser, os, screen, language, timezone, platform }],        // only with adTracking consent
 //   favoritos: [{ ...card, fechaAgregado, estaActivo }],
 //   masVistos: [{ ...card, visitas, fechaAgregado, ultimaVisita, estaActivo }],
-//   reservacionesPendientes: [{ ...reservation }],
 //   consent: { decidedAt, categories: { functional, security, personalization, personalData, location, advertising, adTracking } },
 //   theme: 'light' | 'dark',
 // }
@@ -63,8 +60,7 @@ export type ConsentCategory = (typeof CONSENT_CATEGORIES)[number];
 
 /**
  * Always on, part of "Solo necesarias": the site's basic features (theme,
- * favorites, pending payments, security), plus remembering properties viewed
- * and the booking form's contact data.
+ * favorites, security), plus remembering properties viewed.
  */
 export const REQUIRED_CATEGORIES: readonly ConsentCategory[] = ['functional', 'security', 'personalization', 'personalData'];
 
@@ -114,8 +110,6 @@ export interface StoredProperty {
   huespedes: number;
   habitaciones: number;
   banos: number;
-  precioBase: number;
-  divisa: string;
   estaActivo: boolean;
 }
 
@@ -167,7 +161,6 @@ export interface VaivenStorage extends Record<UtmField, string> {
   favoritos: FavoriteEntry[];
   /** One entry per property, most recently viewed last. */
   masVistos: MostViewedEntry[];
-  reservacionesPendientes: PendingReservation[];
   consent?: ConsentState;
   theme?: ThemeName;
 }
@@ -196,7 +189,6 @@ const empty = (): VaivenStorage => {
     dispositivo: [],
     favoritos: [],
     masVistos: [],
-    reservacionesPendientes: [],
   };
 };
 
@@ -218,18 +210,14 @@ function removeLegacyKeys(): void {
   }
 }
 
-/** Address of a property's page, e.g. "/alojamiento/gaira/pet-friendly-balcon". */
-export const propertyPath = (listing: Pick<GuestyListing, '_id' | 'title' | 'address'>) =>
-  `/alojamiento/${buildCitySlug(listing)}/${buildTitleSlug(listing)}`;
-
 type CardListing = Pick<
-  GuestyListing,
-  '_id' | 'title' | 'address' | 'picture' | 'accommodates' | 'bedrooms' | 'bathrooms' | 'prices'
+  Property,
+  'id' | 'title' | 'address' | 'picture' | 'accommodates' | 'bedrooms' | 'bathrooms'
 >;
 
 export function toStoredProperty(listing: CardListing): StoredProperty {
   return {
-    id: listing._id,
+    id: listing.id,
     titulo: listing.title,
     urlPropiedad: propertyPath(listing),
     imagen: listing.picture?.regular ?? '',
@@ -238,32 +226,30 @@ export function toStoredProperty(listing: CardListing): StoredProperty {
     huespedes: listing.accommodates,
     habitaciones: listing.bedrooms,
     banos: listing.bathrooms,
-    precioBase: listing.prices.basePrice,
-    divisa: listing.prices.currency,
     estaActivo: true,
   };
 }
 
 /** Rebuilds a listing a PropertyCard can show from a stored property; fields the card doesn't use are left empty. */
-export function toCardListing(property: StoredProperty): GuestyListing {
+export function toCardListing(property: StoredProperty): Property {
   return {
-    _id: property.id,
+    id: property.id,
     title: property.titulo,
-    type: '',
-    roomType: '',
-    propertyType: '',
     amenities: [],
     accommodates: property.huespedes,
     bedrooms: property.habitaciones,
     bathrooms: property.banos,
     beds: 0,
-    timezone: '',
     address: { full: '', city: property.ciudad, state: property.departamento || undefined, country: '', lat: 0, lng: 0 },
-    picture: { thumbnail: property.imagen, regular: property.imagen, large: property.imagen, caption: '' },
+    picture: { regular: property.imagen, large: property.imagen },
     pictures: [],
-    prices: { basePrice: property.precioBase, currency: property.divisa },
-    reviews: { avg: null, total: 0 },
   };
+}
+
+/** A favorite as version 1 stored it: the whole listing, keyed by `_id`. */
+interface V1Favorite extends Omit<CardListing, 'id'> {
+  _id: string;
+  savedAt?: StoredDate;
 }
 
 /** The shape stored before version 2: nested sections in English. */
@@ -271,8 +257,7 @@ interface V1Storage {
   version?: number;
   consent?: ConsentState;
   theme?: ThemeName;
-  favorites?: (GuestyListing & { savedAt?: StoredDate })[];
-  pendingReservations?: PendingReservation[];
+  favorites?: V1Favorite[];
   guest?: GuestData;
   location?: {
     latitude: number;
@@ -295,10 +280,12 @@ function migrateV1(stored: V1Storage): VaivenStorage {
 
   data.consent = stored.consent;
   data.theme = stored.theme;
-  data.reservacionesPendientes = asArray(stored.pendingReservations);
-  data.favoritos = asArray<GuestyListing & { savedAt?: StoredDate }>(stored.favorites)
-    .filter((listing) => listing?._id && listing.address && listing.prices)
-    .map((listing) => ({ ...toStoredProperty(listing), fechaAgregado: listing.savedAt ?? toStoredDate() }));
+  data.favoritos = asArray<V1Favorite>(stored.favorites)
+    .filter((listing) => listing?._id && listing.address)
+    .map((listing) => ({
+      ...toStoredProperty({ ...listing, id: listing._id }),
+      fechaAgregado: listing.savedAt ?? toStoredDate(),
+    }));
 
   if (tracking.firstVisitAt) data.primerIngreso = tracking.firstVisitAt;
   if (tracking.lastSeenAt) data.ultimoIngreso = tracking.lastSeenAt;
@@ -338,7 +325,9 @@ export function readStorage(): VaivenStorage {
   }
 
   try {
-    const stored = parse<Partial<VaivenStorage> & V1Storage>(localStorage.getItem(STORAGE_KEY));
+    const stored = parse<Partial<VaivenStorage> & V1Storage & { reservacionesPendientes?: unknown }>(
+      localStorage.getItem(STORAGE_KEY),
+    );
 
     removeLegacyKeys();
 
@@ -346,14 +335,17 @@ export function readStorage(): VaivenStorage {
       return migrateV1(stored);
     }
 
+    // Pending reservations belonged to the booking flow, which is gone; older objects drop them.
+    const { reservacionesPendientes: _dropped, ...current } = stored ?? {};
+    void _dropped;
+
     return {
       ...empty(),
-      ...stored,
-      ubicaciones: asArray(stored?.ubicaciones),
-      dispositivo: asArray(stored?.dispositivo),
-      favoritos: asArray(stored?.favoritos),
-      masVistos: asArray(stored?.masVistos),
-      reservacionesPendientes: asArray(stored?.reservacionesPendientes),
+      ...current,
+      ubicaciones: asArray(current.ubicaciones),
+      dispositivo: asArray(current.dispositivo),
+      favoritos: asArray(current.favoritos),
+      masVistos: asArray(current.masVistos),
     };
   } catch {
     // Storage unavailable (private mode, blocked): behave as a first visit.
@@ -392,17 +384,17 @@ export function onStorageChange(listener: () => void): () => void {
 
 // ---- Sections ---------------------------------------------------------------
 
-export function readFavorites(): Record<string, GuestyListing> {
+export function readFavorites(): Record<string, Property> {
   return Object.fromEntries(readStorage().favoritos.map((entry) => [entry.id, toCardListing(entry)]));
 }
 
 /** Saves the favorites, keeping the original fechaAgregado of the ones already stored. */
-export function writeFavorites(favorites: Record<string, GuestyListing>): void {
+export function writeFavorites(favorites: Record<string, Property>): void {
   updateStorage((data) => {
     const addedAt = new Map(data.favoritos.map((entry) => [entry.id, entry.fechaAgregado]));
     data.favoritos = Object.values(favorites).map((listing) => ({
       ...toStoredProperty(listing),
-      fechaAgregado: addedAt.get(listing._id) ?? toStoredDate(),
+      fechaAgregado: addedAt.get(listing.id) ?? toStoredDate(),
     }));
   });
 }
@@ -410,34 +402,6 @@ export function writeFavorites(favorites: Record<string, GuestyListing>): void {
 export function writeTheme(theme: ThemeName): void {
   updateStorage((data) => {
     data.theme = theme;
-  });
-}
-
-/** The booking form's contact data, or null if none is stored. dialCode comes without the plus sign. */
-export function readGuest(): GuestData | null {
-  const data = readStorage();
-
-  if (!data.nombres && !data.email) return null;
-
-  return {
-    firstName: data.nombres ?? '',
-    lastName: data.apellidos ?? '',
-    email: data.email ?? '',
-    dialCode: (data.codTelefono ?? '').replace(/^\+/, ''),
-    phone: data.telefono ?? '',
-  };
-}
-
-/** Kept only with personalData consent (to prefill the booking form next time). */
-export function writeGuest(guest: GuestData): void {
-  if (!hasConsent('personalData')) return;
-
-  updateStorage((data) => {
-    data.nombres = guest.firstName;
-    data.apellidos = guest.lastName;
-    data.email = guest.email;
-    data.codTelefono = `+${guest.dialCode}`;
-    data.telefono = guest.phone;
   });
 }
 
@@ -517,19 +481,13 @@ export function writeDevice(device: DeviceInfo, data: VaivenStorage): void {
   data.dispositivo = [...data.dispositivo.filter((entry) => !isSame(entry)), device].slice(-MAX_DEVICES);
 }
 
-/**
- * Deletes everything stored about the visitor, including the device id.
- * Unpaid reservations are kept unless `includePending` is set: without them
- * the visitor couldn't get back to a payment they still owe.
- */
-export function clearStoredData({ includePending = false } = {}): void {
+/** Deletes everything stored about the visitor, including the device id. */
+export function clearStoredData(): void {
   updateStorage((data) => {
-    const pending = includePending ? [] : data.reservacionesPendientes;
-
     for (const key of Object.keys(data) as (keyof VaivenStorage)[]) {
       delete data[key];
     }
 
-    Object.assign(data, empty(), { reservacionesPendientes: pending });
+    Object.assign(data, empty());
   });
 }

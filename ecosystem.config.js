@@ -1,6 +1,4 @@
 // PM2 config for production (vaivencol.com).
-// Fork mode with a single instance: the Guesty access token is cached in
-// memory and in ./.cache, and Guesty rate-limits token requests.
 module.exports = {
   apps: [
     {

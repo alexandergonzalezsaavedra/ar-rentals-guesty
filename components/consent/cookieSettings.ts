@@ -17,7 +17,7 @@ export const CONSENT_COPY: Record<ConsentCategory, { title: string; description:
   functional: {
     title: 'Cookies de funcionalidad',
     description:
-      'Guardan tus preferencias, como el tema visual, tu lista de favoritos y las reservas pendientes de pago. Son esenciales y no pueden desactivarse.',
+      'Guardan tus preferencias, como el tema visual, y tu lista de favoritos. Son esenciales y no pueden desactivarse.',
   },
   security: {
     title: 'Cookies de seguridad',

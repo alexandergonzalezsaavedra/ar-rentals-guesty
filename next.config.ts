@@ -2,15 +2,8 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   images: {
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: 'assets.guesty.com',
-        port: '',
-        pathname: '/**',
-        search: '',
-      },
-    ],
+    // Unit photos are served by the booking engine (Kunas / HotelSync).
+    remotePatterns: [{ protocol: 'https', hostname: 'app.hotelsync.com', pathname: '/images/**' }],
   },
 };
 

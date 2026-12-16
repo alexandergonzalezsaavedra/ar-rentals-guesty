@@ -26,7 +26,7 @@ const steps = [
     icon: IconCalendarCheck,
     title: 'Consulte disponibilidad',
     description:
-      'Vemos precio y disponibilidad en tiempo real para las fechas que elija.',
+      'Vea la disponibilidad en tiempo real para las fechas que elija.',
   },
   {
     icon: IconShieldCheck,

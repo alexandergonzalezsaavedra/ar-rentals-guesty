@@ -38,9 +38,6 @@ yarn-error.log*
 # vercel
 .vercel
 
-# runtime caches (Guesty access token, etc.)
-/.cache
-
 # typescript
 *.tsbuildinfo
 next-env.d.ts

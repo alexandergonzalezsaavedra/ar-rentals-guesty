@@ -5,20 +5,20 @@ import Menu from '@/components/menu/Menu';
 import PropertyListings from '@/components/listings/PropertyListings';
 import PageBreadcrumbs from '@/components/breadcrumbs/PageBreadcrumbs';
 
-function cityFrom(searchParams: Record<string, string | string[] | undefined>): string | undefined {
-  const city = searchParams.city;
-  return Array.isArray(city) ? city[0] : city;
+function destinationFrom(searchParams: Record<string, string | string[] | undefined>): string | undefined {
+  const destination = searchParams.destino;
+  return Array.isArray(destination) ? destination[0] : destination;
 }
 
 export async function generateMetadata(props: PageProps<'/alojamiento'>): Promise<Metadata> {
-  const city = cityFrom(await props.searchParams);
+  const city = destinationFrom(await props.searchParams);
   const place = city ?? 'Colombia';
 
   return pageMetadata({
     title: `Alojamiento en ${place}`,
-    description: `Apartamentos y casas para estadías cortas en ${place}. Filtre por fechas y huéspedes, vea el precio en tiempo real y reserve en línea con Vaivén.`,
-    // Date and guest filters don't make a different page; the city does.
-    path: city ? `/alojamiento?city=${encodeURIComponent(city)}` : '/alojamiento',
+    description: `Apartamentos y casas para estadías cortas en ${place}. Filtre por destino, habitaciones y huéspedes con Vaivén.`,
+    // Date and guest filters don't make a different page; the destination does.
+    path: city ? `/alojamiento?destino=${encodeURIComponent(city)}` : '/alojamiento',
   });
 }
 
@@ -26,7 +26,7 @@ export default async function AlojamientoPage(
   props: PageProps<'/alojamiento'>,
 ) {
   const searchParams = await props.searchParams;
-  const city = cityFrom(searchParams);
+  const city = destinationFrom(searchParams);
 
   return (
     <>

@@ -329,7 +329,7 @@ const LugaresTuristicosTabs = () => {
             <div className='relative z-10 -mt-[calc(24vh-1.5rem)] flex justify-center max-[1025px]:-mt-[calc(27vh+2rem)] max-sm:-mt-[calc(48vh-256px)]'>
               <Button
                 as={Link}
-                href='/alojamiento?city=Santa+Marta#listado'
+                href='/alojamiento?destino=Santa+Marta#listado'
                 color='primary'
                 radius='full'
                 size='lg'

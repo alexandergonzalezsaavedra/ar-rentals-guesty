@@ -21,15 +21,14 @@ import {
 import { MapContainer, Marker, TileLayer, useMap, useMapEvents } from 'react-leaflet';
 import { useFavorites } from '@/hooks/favorites/useFavorites';
 import { useCustomToast } from '@/hooks/toast/useCustomToast';
-import type { GuestyListing } from '@/lib/guesty/listings';
-import { buildCitySlug, buildTitleSlug } from '@/lib/guesty/slug';
+import { propertyPath, type Property } from '@/lib/properties';
 import { ConciergeBell } from 'lucide-react';
 
 interface PropertyMapProps {
-  listings: GuestyListing[];
+  listings: Property[];
 }
 
-// Guesty's default marker relies on image URLs that don't resolve under a
+// Leaflet's default marker relies on image URLs that don't resolve under a
 // bundler, so we draw our own pin instead of fighting Leaflet's default icon.
 const PIN_SVG = `
   <svg width="34" height="34" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" style="filter: drop-shadow(0 2px 3px rgba(0,0,0,0.45));">
@@ -46,23 +45,6 @@ const markerIcon = L.divIcon({
   iconAnchor: [17, 34],
 });
 
-const currencyFormatters = new Map<string, Intl.NumberFormat>();
-
-function formatPrice(amount: number, currency: string): string {
-  let formatter = currencyFormatters.get(currency);
-
-  if (!formatter) {
-    formatter = new Intl.NumberFormat('es-CO', {
-      style: 'currency',
-      currency,
-      maximumFractionDigits: 0,
-    });
-    currencyFormatters.set(currency, formatter);
-  }
-
-  return formatter.format(amount);
-}
-
 // Falls back to Santa Marta (this catalog's main hub) when nothing has coordinates.
 const DEFAULT_CENTER: [number, number] = [11.2408, -74.211];
 
@@ -70,8 +52,8 @@ const DEFAULT_CENTER: [number, number] = [11.2408, -74.211];
 // zoomed into wherever most results actually are instead of a plain
 // average of every coordinate (which can land in the middle of nowhere
 // when results are spread across several distant cities).
-function findDensestCluster(listings: GuestyListing[]): GuestyListing[] {
-  const groups = new Map<string, GuestyListing[]>();
+function findDensestCluster(listings: Property[]): Property[] {
+  const groups = new Map<string, Property[]>();
 
   for (const listing of listings) {
     const group = groups.get(listing.address.city);
@@ -124,14 +106,14 @@ function MapInteractionWatcher({ onInteraction }: MapInteractionWatcherProps) {
 }
 
 interface PropertyMapCardProps {
-  listing: GuestyListing;
+  listing: Property;
 }
 
 function PropertyMapCard({ listing }: PropertyMapCardProps) {
   const { isFavorite, toggle } = useFavorites();
   const { favoriteProperty } = useCustomToast();
   const favoriteButtonRef = useRef<HTMLButtonElement>(null);
-  const isFav = isFavorite(listing._id);
+  const isFav = isFavorite(listing.id);
 
   const handleToggleFavorite = () => {
     favoriteProperty(isFav, listing.title, favoriteButtonRef);
@@ -226,26 +208,16 @@ function PropertyMapCard({ listing }: PropertyMapCardProps) {
         </span>
       </div>
 
-      <div className='text-center'>
-        <span className='text-xl font-bold text-primary'>
-          {formatPrice(listing.prices.basePrice, listing.prices.currency)}{' '}
-          <small className='text-default-400'>COP</small>
-        </span>
-        <div className='text-xs font-bold text-default-500'>
-          precio por noche
-        </div>
-      </div>
-
       <Button
         as={Link}
-        href={`/alojamiento/${buildCitySlug(listing)}/${buildTitleSlug(listing)}`}
+        href={propertyPath(listing)}
         color='primary'
         size='sm'
         radius='full'
         className='mt-2 w-full font-bold text-white no-underline'
       >
         <span className='flex items-center gap-2 font-bold text-white'>
-          Reservar <ConciergeBell size={18} />
+          Ver alojamiento <ConciergeBell size={18} />
         </span>
       </Button>
     </div>
@@ -254,7 +226,7 @@ function PropertyMapCard({ listing }: PropertyMapCardProps) {
 
 const PropertyMap = ({ listings }: PropertyMapProps) => {
   const [selected, setSelected] = useState<{
-    listing: GuestyListing;
+    listing: Property;
     point: Point;
   } | null>(null);
 
@@ -294,7 +266,7 @@ const PropertyMap = ({ listings }: PropertyMapProps) => {
 
         {withCoords.map((listing) => (
           <Marker
-            key={listing._id}
+            key={listing.id}
             position={[listing.address.lat, listing.address.lng]}
             icon={markerIcon}
             eventHandlers={{

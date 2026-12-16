@@ -1,8 +1,8 @@
 import type { MetadataRoute } from 'next';
 import { SITE_URL } from '@/lib/site';
 
-// API routes and the per-guest booking steps have nothing to index.
-const DISALLOW = ['/api/', '/alojamiento/*/*/reservar'];
+// API routes have nothing to index.
+const DISALLOW = ['/api/'];
 
 // AI crawlers and assistants, named one by one: '*' already lets them in, but
 // some only act on a rule with their own name. They can also read /llms.txt.

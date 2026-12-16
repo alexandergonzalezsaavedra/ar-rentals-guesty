@@ -1,8 +1,8 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
-import type { GuestyListing } from '@/lib/guesty/listings';
+import type { Property } from '@/lib/properties';
 
 interface FavoritesState {
-  favorites: Record<string, GuestyListing>;
+  favorites: Record<string, Property>;
 }
 
 const initialState: FavoritesState = {
@@ -13,17 +13,17 @@ const favoritesSlice = createSlice({
   name: 'favorites',
   initialState,
   reducers: {
-    setFavorites(state, action: PayloadAction<Record<string, GuestyListing>>) {
+    setFavorites(state, action: PayloadAction<Record<string, Property>>) {
       state.favorites = action.payload;
     },
 
-    toggleFavorite(state, action: PayloadAction<GuestyListing>) {
+    toggleFavorite(state, action: PayloadAction<Property>) {
       const listing = action.payload;
 
-      if (state.favorites[listing._id]) {
-        delete state.favorites[listing._id];
+      if (state.favorites[listing.id]) {
+        delete state.favorites[listing.id];
       } else {
-        state.favorites[listing._id] = listing;
+        state.favorites[listing.id] = listing;
       }
     },
   },

@@ -2,7 +2,7 @@
 import { useEffect } from 'react';
 import { useAppDispatch, useAppSelector } from '@/store';
 import { setFavorites, toggleFavorite } from '@/store/projects/favoritos';
-import type { GuestyListing } from '@/lib/guesty/listings';
+import type { Property } from '@/lib/properties';
 import { readFavorites, readStorage } from '@/lib/storage';
 
 export const useFavorites = () => {
@@ -20,7 +20,7 @@ export const useFavorites = () => {
   }, []);
 
   const isFavorite = (id: string) => Boolean(favorites[id]);
-  const toggle = (listing: GuestyListing) => dispatch(toggleFavorite(listing));
+  const toggle = (listing: Property) => dispatch(toggleFavorite(listing));
 
   return { favorites, isFavorite, toggle };
 };

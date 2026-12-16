@@ -4,27 +4,23 @@ import { useRef } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
-import { Button, Card, CardBody, Chip } from '@heroui/react';
+import { Button, Card, CardBody } from '@heroui/react';
 import {
   IconBath,
   IconBed,
-  IconBookmark,
-  IconCalendar,
   IconHeart,
   IconHeartFilled,
   IconMapPin,
-  IconStarFilled,
   IconUsers,
 } from '@tabler/icons-react';
 import { useFavorites } from '@/hooks/favorites/useFavorites';
 import { useCustomToast } from '@/hooks/toast/useCustomToast';
-import type { GuestyListing } from '@/lib/guesty/listings';
-import { buildCitySlug, buildTitleSlug } from '@/lib/guesty/slug';
+import { propertyPath, type Property } from '@/lib/properties';
 import { ConciergeBell } from 'lucide-react';
 import { spaceGrotesk } from '@/lib/fonts';
 
 interface PropertyCardProps {
-  listing: GuestyListing;
+  listing: Property;
   checkIn?: string;
   checkOut?: string;
   adults?: string;
@@ -32,34 +28,7 @@ interface PropertyCardProps {
   index?: number;
 }
 
-// Base rate covers up to 4 guests; beyond that, add a flat per-person, per-night surcharge.
-const BASE_OCCUPANCY = 4;
-const EXTRA_GUEST_SURCHARGE = 60000;
-
-const currencyFormatters = new Map<string, Intl.NumberFormat>();
-
-function formatPrice(amount: number, currency: string): string {
-  let formatter = currencyFormatters.get(currency);
-
-  if (!formatter) {
-    formatter = new Intl.NumberFormat('es-CO', {
-      style: 'currency',
-      currency,
-      maximumFractionDigits: 0,
-    });
-    currencyFormatters.set(currency, formatter);
-  }
-
-  return formatter.format(amount);
-}
-
 const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
-
-function scrollToFilters() {
-  document
-    .getElementById('booking-filters')
-    ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-}
 
 const PropertyCard = ({
   listing,
@@ -75,34 +44,12 @@ const PropertyCard = ({
   if (adults) detailParams.set('adults', adults);
   if (childrenCount) detailParams.set('children', childrenCount);
   const detailQuery = detailParams.toString();
-  const detailHref = `/alojamiento/${buildCitySlug(listing)}/${buildTitleSlug(listing)}${detailQuery ? `?${detailQuery}` : ''}`;
-
-  const nightlyValues = listing.nightlyRates
-    ? Object.values(listing.nightlyRates)
-    : [];
-  const hasDates = nightlyValues.length > 0;
-  const avgNightly = hasDates
-    ? nightlyValues.reduce((sum, value) => sum + value, 0) /
-      nightlyValues.length
-    : listing.prices.basePrice;
-  const isDeal = hasDates && avgNightly < listing.prices.basePrice;
-
-  const totalGuests = Number(adults ?? 0) + Number(childrenCount ?? 0);
-  const extraGuests = Math.max(0, totalGuests - BASE_OCCUPANCY);
-  const nightlyPrice = avgNightly + extraGuests * EXTRA_GUEST_SURCHARGE;
-
-  const allotmentValues = listing.allotment
-    ? Object.values(listing.allotment)
-    : [];
-  const isLastUnit =
-    allotmentValues.length > 0 && Math.min(...allotmentValues) <= 1;
-
-  const ratingAvg = listing.reviews.avg;
+  const detailHref = `${propertyPath(listing)}${detailQuery ? `?${detailQuery}` : ''}`;
 
   const { isFavorite, toggle } = useFavorites();
   const { favoriteProperty } = useCustomToast();
   const favoriteButtonRef = useRef<HTMLButtonElement>(null);
-  const isFav = isFavorite(listing._id);
+  const isFav = isFavorite(listing.id);
 
   const handleToggleFavorite = () => {
     favoriteProperty(isFav, listing.title, favoriteButtonRef);
@@ -135,16 +82,6 @@ const PropertyCard = ({
             sizes='(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw'
             className='object-cover rounded-t-[14px] transition-transform duration-300 ease-out group-hover:scale-110'
           />
-
-          {/* {isDeal && (
-            <Chip
-              color='primary'
-              size='sm'
-              className='absolute top-2 left-2 shadow'
-            >
-              Oferta limitada
-            </Chip>
-          )} */}
 
           <Button
             ref={favoriteButtonRef}
@@ -212,48 +149,6 @@ const PropertyCard = ({
             ))}
           </ul>
 
-          <div className='flex items-baseline gap-2'>
-            {/* {isDeal && (
-              <span className='text-xs text-default-400 line-through'>
-                {formatPrice(listing.prices.basePrice, listing.prices.currency)}
-              </span>
-            )} */}
-            <div className='w-full text-center'>
-              <span className='font-bold text-primary text-3xl'>
-                {formatPrice(Math.round(nightlyPrice), listing.prices.currency)}{' '}
-                <small className='text-default-400'>COP</small>
-              </span>
-              <div className='text-xs text-default-500 font-bold'>
-                precio por noche
-              </div>
-            </div>
-          </div>
-          {extraGuests > 0 && (
-            <p className='text-xs text-default-400'>
-              Incluye suplemento por {extraGuests} huésped(es) adicional(es)
-            </p>
-          )}
-
-          {!hasDates && (
-            <Button
-              type='button'
-              variant='light'
-              color='primary'
-              size='md'
-              className='justify-center p-2 h-auto min-h-0 mt-0.5'
-              startContent={<IconCalendar size={14} />}
-              radius='full'
-              onPress={scrollToFilters}
-            >
-              Elegir fecha para ver disponibilidad
-            </Button>
-          )}
-
-          {/* {isLastUnit && (
-            <p className='text-xs text-danger'>
-              Última unidad disponible a este precio
-            </p>
-          )} */}
 
           <Button
             as={Link}
@@ -263,7 +158,7 @@ const PropertyCard = ({
             className='w-full mt-2 text-white font-bold'
             radius='full'
           >
-            Reservar <ConciergeBell size={18} />
+            Ver alojamiento <ConciergeBell size={18} />
           </Button>
         </CardBody>
       </Card>

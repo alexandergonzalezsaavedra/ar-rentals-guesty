@@ -16,14 +16,30 @@ interface StepperProps {
   className?: string;
   /** Tighter padding and smaller buttons, for narrow cards like the booking widget. */
   compact?: boolean;
+  /** On wide containers (@4xl), label and buttons side by side, so the stepper fits a one-row filter bar. */
+  inlineOnWide?: boolean;
 }
 
-const Stepper = ({ label, description, tooltip, icon, value, min, max, onChange, className = '', compact = false }: StepperProps) => {
+const Stepper = ({
+  label,
+  description,
+  tooltip,
+  icon,
+  value,
+  min,
+  max,
+  onChange,
+  className = '',
+  compact = false,
+  inlineOnWide = false,
+}: StepperProps) => {
   const buttonSize = compact ? 'h-8 w-8 min-w-8' : 'h-10 w-10 min-w-10 @lg:h-8 @lg:w-8 @lg:min-w-8';
 
   return (
     <div
-      className={`flex flex-col items-center text-center @lg:items-start @lg:px-4 @lg:text-left ${compact ? 'gap-1.5 px-2 py-2' : 'gap-2 px-2 py-3'} ${className}`}
+      className={`flex flex-col items-center text-center @lg:items-start @lg:px-4 @lg:text-left ${compact ? 'gap-1.5 px-2 py-2' : 'gap-2 px-2 py-3'} ${
+        inlineOnWide ? '@4xl:min-h-14 @4xl:flex-row @4xl:items-center @4xl:justify-between @4xl:gap-3 @4xl:py-2' : ''
+      } ${className}`}
     >
       <div>
         <p className='flex items-center justify-center gap-1.5 text-sm font-semibold text-default-900 @lg:justify-start'>

@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion, useInView } from 'framer-motion';
+import { useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import dynamic from 'next/dynamic';
 import { Spinner } from '@heroui/react';
 import {
@@ -18,11 +18,8 @@ import {
   IconUsers,
   type Icon,
 } from '@tabler/icons-react';
-import type {
-  GuestyBedArrangementRoom,
-  GuestyListingDetail,
-} from '@/lib/guesty/listings';
-import BookingWidget from './BookingWidget';
+import type { Property, PropertyDescription } from '@/lib/properties';
+import FloatingBookingBar from './FloatingBookingBar';
 import GridGallery from './GridGallery';
 import MobileBookingNav from './MobileBookingNav';
 import PropertyDetailSidebar from './PropertyDetailSidebar';
@@ -42,12 +39,9 @@ const PropertyLocationMap = dynamic(() => import('./PropertyLocationMap'), {
 });
 
 interface PropertyDetailProps {
-  listing: GuestyListingDetail;
-  bedArrangements: GuestyBedArrangementRoom[];
-  initialCheckIn?: string;
-  initialCheckOut?: string;
-  initialAdults?: string;
-  initialChildren?: string;
+  listing: Property;
+  /** The property's page in the booking engine (Kunas). */
+  bookingUrl: string;
 }
 
 const BED_TYPE_LABELS: Record<string, string> = {
@@ -80,7 +74,7 @@ function describeBeds(beds: Record<string, number>): string {
 }
 
 const DESCRIPTION_SECTIONS: {
-  key: keyof NonNullable<GuestyListingDetail['publicDescription']>;
+  key: keyof PropertyDescription;
   title: string;
   icon: Icon;
 }[] = [
@@ -99,25 +93,18 @@ const DESCRIPTION_SLIDE_GROUPS: (typeof DESCRIPTION_SECTIONS)[number]['key'][][]
   ['space'],
 ];
 
-const PropertyDetail = ({
-  listing,
-  bedArrangements,
-  initialCheckIn,
-  initialCheckOut,
-  initialAdults,
-  initialChildren,
-}: PropertyDetailProps) => {
+const PropertyDetail = ({ listing, bookingUrl }: PropertyDetailProps) => {
   const galleryImages = listing.pictures.map((picture) => ({
-    url: picture.original,
+    url: picture.url,
     name: picture.caption || listing.title,
   }));
 
-  const sleepingRooms = bedArrangements.filter((room) =>
+  const sleepingRooms = (listing.rooms ?? []).filter((room) =>
     Object.values(room.beds).some((count) => count > 0),
   );
 
   const hasDescription = DESCRIPTION_SECTIONS.some(
-    ({ key }) => listing.publicDescription?.[key],
+    ({ key }) => listing.description?.[key],
   );
   const hasAmenities = listing.amenities.length > 0;
   const hasCoords =
@@ -125,8 +112,6 @@ const PropertyDetail = ({
     Number.isFinite(listing.address.lng);
 
   const [isSidebarExpanded, setIsSidebarExpanded] = useState(false);
-  const bookingRef = useRef<HTMLElement>(null);
-  const isBookingInView = useInView(bookingRef, { once: true });
 
   const stats = [
     {
@@ -138,7 +123,7 @@ const PropertyDetail = ({
       icon: IconBed,
       value: listing.bedrooms,
       label: listing.bedrooms === 1 ? 'habitación' : 'habitaciones',
-      detail: `${listing.beds} ${listing.beds === 1 ? 'cama' : 'camas'}`,
+      detail: listing.beds > 0 ? `${listing.beds} ${listing.beds === 1 ? 'cama' : 'camas'}` : undefined,
     },
     {
       icon: IconBath,
@@ -175,10 +160,29 @@ const PropertyDetail = ({
   }, []);
 
   // The stay-related texts share one slide; "El espacio" keeps its own.
-  // Groups left empty because Guesty has none of their texts are dropped.
+  // Groups left empty because the property has none of their texts are dropped.
   const descriptionSlides = DESCRIPTION_SLIDE_GROUPS.map((keys) =>
-    DESCRIPTION_SECTIONS.filter(({ key }) => keys.includes(key) && listing.publicDescription?.[key]),
+    DESCRIPTION_SECTIONS.filter(({ key }) => keys.includes(key) && listing.description?.[key]),
   ).filter((group) => group.length > 0);
+
+  const renderDescriptionGroup = (group: typeof DESCRIPTION_SECTIONS) => (
+    <>
+      {group.map(({ key, title, icon: SectionIcon }, position) => (
+        <section
+          key={key}
+          className={position > 0 ? 'mt-8 border-t border-default-200 pt-8 dark:border-default-100/20' : undefined}
+        >
+          <h2 className='mb-5 flex items-center gap-3 text-2xl leading-tight font-bold sm:text-4xl'>
+            <span className='flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary'>
+              <SectionIcon size={26} />
+            </span>
+            {title}
+          </h2>
+          <p className='whitespace-pre-line text-default-600 lg:text-lg lg:leading-relaxed'>{listing.description?.[key]}</p>
+        </section>
+      ))}
+    </>
+  );
 
   // Each entry is one slide of the section slider. `navId` ties a slide to an
   // entry of the page navigation; slides without one belong to the section
@@ -187,6 +191,7 @@ const PropertyDetail = ({
     {
       key: 'capacity',
       label: 'Capacidad',
+      navId: descriptionSlides.length > 0 ? 'property-description' : undefined,
       content: (
         <>
           <div className='mb-8 flex justify-start'>
@@ -226,7 +231,7 @@ const PropertyDetail = ({
               <ul className='grid grid-cols-1 gap-3 text-sm text-default-600 sm:grid-cols-2 lg:text-base'>
                 {sleepingRooms.map((room) => (
                   <li
-                    key={room.roomNumber}
+                    key={room.name}
                     className='flex items-start gap-2 rounded-lg bg-content2 p-3'
                   >
                     <IconBed
@@ -242,32 +247,21 @@ const PropertyDetail = ({
               </ul>
             </section>
           )}
+
+          {descriptionSlides[0] && (
+            <div className='mt-10 border-t border-default-200 pt-10 dark:border-default-100/20'>
+              {renderDescriptionGroup(descriptionSlides[0])}
+            </div>
+          )}
         </>
       ),
     },
-    ...descriptionSlides.map(
-      (group, index): SectionSlide => ({
+    // The first description group ("Sobre este alojamiento"…) shares the capacity slide; any others keep their own.
+    ...descriptionSlides.slice(1).map(
+      (group): SectionSlide => ({
         key: group.map(({ key }) => key).join('-'),
         label: group.length > 1 ? 'Descripción' : group[0].title,
-        navId: index === 0 ? 'property-description' : undefined,
-        content: (
-          <>
-            {group.map(({ key, title, icon: SectionIcon }, position) => (
-              <section
-                key={key}
-                className={position > 0 ? 'mt-8 border-t border-default-200 pt-8 dark:border-default-100/20' : undefined}
-              >
-                <h2 className='mb-5 flex items-center gap-3 text-2xl leading-tight font-bold sm:text-4xl'>
-                  <span className='flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary'>
-                    <SectionIcon size={26} />
-                  </span>
-                  {title}
-                </h2>
-                <p className='whitespace-pre-line text-default-600 lg:text-lg lg:leading-relaxed'>{listing.publicDescription?.[key]}</p>
-              </section>
-            ))}
-          </>
-        ),
+        content: renderDescriptionGroup(group),
       }),
     ),
     {
@@ -290,7 +284,7 @@ const PropertyDetail = ({
           <div className='mt-8 mb-12 overflow-hidden rounded-xl lg:mt-10 lg:mb-16'>
             <GridGallery
               images={galleryImages}
-              quantityImageRow={3}
+              quantityImageRow={4}
             />
           </div>
         </section>
@@ -344,7 +338,7 @@ const PropertyDetail = ({
           },
         ]
       : []),
-    ...(listing.publicDescription?.notes
+    ...(listing.description?.notes
       ? [
           {
             key: 'notes',
@@ -357,7 +351,7 @@ const PropertyDetail = ({
                 </span>
                 <div>
                   <h2 className='mb-1 text-2xl leading-tight font-bold sm:text-4xl'>Notas importantes</h2>
-                  <p className='whitespace-pre-line text-default-700 lg:text-lg lg:leading-relaxed'>{listing.publicDescription.notes}</p>
+                  <p className='whitespace-pre-line text-default-700 lg:text-lg lg:leading-relaxed'>{listing.description.notes}</p>
                 </div>
               </section>
             ),
@@ -383,7 +377,7 @@ const PropertyDetail = ({
             hasDescription={hasDescription}
             hasAmenities={hasAmenities}
             hasLocation={hasCoords}
-            hasNotes={Boolean(listing.publicDescription?.notes)}
+            hasNotes={Boolean(listing.description?.notes)}
             expanded={isSidebarExpanded}
             onToggle={() => setIsSidebarExpanded((value) => !value)}
           />
@@ -404,36 +398,21 @@ const PropertyDetail = ({
           </AnimatePresence>
         </div>
 
-        {/* overflow-x: clip (not hidden, which would break the sticky slider and card) keeps the booking card's
-            slide-in from the right from widening the page; the clip margin leaves room for the card's shadow. */}
-        <div className='grid gap-8 lg:min-w-0 lg:flex-1 lg:grid-cols-3 lg:overflow-x-clip lg:[overflow-clip-margin:1rem]'>
-          {/* min-w-0 keeps the column at its grid width whatever the slides hold. */}
-          <div className='min-w-0 lg:col-span-2'>
-            <SectionsParallaxSlider slides={slides} />
-          </div>
-
-          {/* On desktop the form slides in from the right the first time it scrolls into view. Below lg it sits
-              under the content at full width, where a sideways entrance would only cause horizontal scroll. */}
-          <aside
-            ref={bookingRef}
-            id='booking-widget'
-            className={`scroll-mt-22 transition-[translate,opacity] duration-800 ease-brand ${
-              isBookingInView ? '' : 'lg:translate-x-20 lg:opacity-0'
-            }`}
-          >
-            <BookingWidget
-              listing={listing}
-              initialCheckIn={initialCheckIn}
-              initialCheckOut={initialCheckOut}
-              initialAdults={initialAdults}
-              initialChildren={initialChildren}
-            />
-          </aside>
+        {/* min-w-0 keeps the column at its width whatever the slides hold. */}
+        <div className='min-w-0 lg:flex-1'>
+          <SectionsParallaxSlider slides={slides} />
         </div>
       </div>
 
+      <FloatingBookingBar
+        title={listing.title}
+        bookingUrl={bookingUrl}
+        isVisible={isPastHero}
+      />
+
       <MobileBookingNav
         title={listing.title}
+        bookingUrl={bookingUrl}
         hasDescription={hasDescription}
         hasAmenities={hasAmenities}
         hasLocation={hasCoords}

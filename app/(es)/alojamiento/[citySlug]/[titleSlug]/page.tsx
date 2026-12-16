@@ -8,30 +8,26 @@ import ScrollToTopOnArrive from '@/components/effects/ScrollToTopOnArrive';
 import PropertyDetail from '@/components/listings/PropertyDetail';
 import PropertyHero from '@/components/listings/PropertyHero';
 import PageBreadcrumbs from '@/components/breadcrumbs/PageBreadcrumbs';
-import {
-  getListingBedArrangements,
-  getListingBySlug,
-  type GuestyBedArrangementRoom,
-  type GuestyListingDetail,
-} from '@/lib/guesty/listings';
-import { SITE_NAME, SITE_URL, excerpt, shareImageFromGuesty } from '@/lib/site';
+import { getPropertyBySlug } from '@/lib/catalog';
+import type { Property } from '@/lib/properties';
+import { SITE_NAME, SITE_URL, bookingEnginePropertyUrl, excerpt } from '@/lib/site';
 import { pageMetadata } from '@/lib/seo';
 
-// generateMetadata and the page both need the listing; this makes it one
-// Guesty lookup per request instead of two.
-const loadListing = cache(getListingBySlug);
+// generateMetadata and the page both need the property; this makes it one
+// lookup per request instead of two.
+const loadListing = cache(getPropertyBySlug);
 
 const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
 
-function describeListing(listing: GuestyListingDetail): string {
+function describeListing(listing: Property): string {
   const facts = [
     plural(listing.accommodates, 'huésped', 'huéspedes'),
     plural(listing.bedrooms, 'habitación', 'habitaciones'),
     plural(listing.bathrooms, 'baño', 'baños'),
   ].join(' · ');
-  const summary = listing.publicDescription?.summary;
+  const summary = listing.description?.summary;
 
-  return excerpt(`${listing.address.city}: ${facts}. ${summary ?? 'Consulte disponibilidad y reserve en línea.'}`);
+  return excerpt(`${listing.address.city}: ${facts}. ${summary ?? ''}`);
 }
 
 export async function generateMetadata(
@@ -52,21 +48,21 @@ export async function generateMetadata(
     // Canonical without ?checkIn=…: every date search shows the same page.
     path: `/alojamiento/${citySlug}/${titleSlug}`,
     image: picture
-      ? { url: shareImageFromGuesty(picture), width: 1200, height: 630, alt: listing.title }
+      ? { url: picture, alt: listing.title }
       : undefined,
   });
 }
 
 // schema.org description of the rental, so search engines can show it as a
 // lodging result with its photos, location and capacity.
-function listingJsonLd(listing: GuestyListingDetail, path: string) {
+function listingJsonLd(listing: Property, path: string) {
   return {
     '@context': 'https://schema.org',
     '@type': 'VacationRental',
     name: listing.title,
     description: describeListing(listing),
     url: `${SITE_URL}${path}`,
-    image: listing.pictures.slice(0, 8).map((picture) => picture.original),
+    image: listing.pictures.slice(0, 8).map((picture) => (picture.url.startsWith('/') ? `${SITE_URL}${picture.url}` : picture.url)),
     brand: { '@type': 'Brand', name: SITE_NAME },
     address: {
       '@type': 'PostalAddress',
@@ -84,21 +80,7 @@ function listingJsonLd(listing: GuestyListingDetail, path: string) {
       numberOfBathroomsTotal: listing.bathrooms,
       amenityFeature: listing.amenities.map((name) => ({ '@type': 'LocationFeatureSpecification', name, value: true })),
     },
-    ...(listing.defaultCheckInTime ? { checkinTime: listing.defaultCheckInTime } : {}),
-    ...(listing.defaultCheckOutTime ? { checkoutTime: listing.defaultCheckOutTime } : {}),
   };
-}
-
-async function fetchBedArrangements(
-  id: string,
-): Promise<GuestyBedArrangementRoom[]> {
-  try {
-    return await getListingBedArrangements(id);
-  } catch (error) {
-    // Non-critical: the rest of the page is still useful without this section.
-    console.error('PropertyDetailPage: failed to load bed arrangements', error);
-    return [];
-  }
 }
 
 function firstValue(value: string | string[] | undefined): string | undefined {
@@ -116,7 +98,13 @@ export default async function PropertyDetailPage(
     notFound();
   }
 
-  const bedArrangements = await fetchBedArrangements(listing._id);
+  // The unit's own page in its building's booking engine, with the guests
+  // chosen in the listing (carried in this page's URL).
+  const bookingUrl = bookingEnginePropertyUrl(listing.building?.id ?? listing.id, {
+    roomType: listing.building ? listing.id : undefined,
+    adults: firstValue(searchParams.adults),
+    children: firstValue(searchParams.children),
+  });
 
   return (
     <>
@@ -140,7 +128,7 @@ export default async function PropertyDetailPage(
           },
           {
             label: listing.address.city,
-            href: `/alojamiento?city=${encodeURIComponent(listing.address.city)}`,
+            href: `/alojamiento?destino=${encodeURIComponent(listing.address.city)}`,
             icon: <IconMapPin size={12} />,
           },
           { label: listing.title },
@@ -149,18 +137,17 @@ export default async function PropertyDetailPage(
       {/* Bounds the sticky hero to this page's content, so it lets go before the footer instead of showing through it. */}
       <div className='relative'>
         <div className='relative z-0 p-4 sm:sticky sm:top-0'>
-          <PropertyHero listing={listing} />
+          <PropertyHero
+            listing={listing}
+            bookingUrl={bookingUrl}
+          />
         </div>
         {/* Opaque and stacked above the sticky hero, so it slides over it on scroll (same effect as the home and listings pages). */}
         <div className='relative z-10 rounded-t-3xl bg-background shadow-[0_-24px_48px_-12px_rgba(0,0,0,0.25)]'>
           <main className='w-full px-4 py-8'>
             <PropertyDetail
               listing={listing}
-              bedArrangements={bedArrangements}
-              initialCheckIn={firstValue(searchParams.checkIn)}
-              initialCheckOut={firstValue(searchParams.checkOut)}
-              initialAdults={firstValue(searchParams.adults)}
-              initialChildren={firstValue(searchParams.children)}
+              bookingUrl={bookingUrl}
             />
           </main>
         </div>

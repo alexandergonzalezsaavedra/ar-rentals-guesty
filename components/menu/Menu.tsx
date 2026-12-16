@@ -15,7 +15,6 @@ import {
 } from '@heroui/react';
 import Image from 'next/image';
 import ButtonChangeTheme from '../theme/ButtonChangeTheme';
-import PendingPaymentsButton from './PendingPaymentsButton';
 import {
   IconBrandFacebook,
   IconBrandInstagram,
@@ -170,7 +169,6 @@ const Menu = () => {
             </Button>
           </NavbarItem>
         )}
-        <PendingPaymentsButton />
         <div className='flex items-center gap-0.5 rounded-full border border-default-200/60 bg-content2/60 px-1 py-1 backdrop-blur-md sm:gap-1 sm:px-1.5'>
           <ButtonChangeTheme />
           <Button

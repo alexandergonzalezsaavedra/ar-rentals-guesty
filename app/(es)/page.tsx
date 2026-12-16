@@ -10,7 +10,7 @@ export default function Home() {
   return (
     <>
       {/* React hoists this into <head>, so the poster (the page's largest paint) starts downloading with the
-          HTML instead of after the video tag, which only arrives once Guesty has answered. */}
+          HTML instead of after the video tag. */}
       <link
         rel='preload'
         as='image'

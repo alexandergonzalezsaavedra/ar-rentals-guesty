@@ -7,7 +7,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { Button, Pagination, Spinner } from '@heroui/react';
 import { IconLayoutGrid, IconMap2 } from '@tabler/icons-react';
-import type { GuestyListing } from '@/lib/guesty/listings';
+import { filterProperties, type DestinationOptions, type Property } from '@/lib/properties';
 import ScrollLine from '@/components/effects/ScrollLine';
 import ActiveFiltersBar from './ActiveFiltersBar';
 import PropertyAdvantages from './PropertyAdvantages';
@@ -28,31 +28,23 @@ const PropertyMap = dynamic(() => import('./PropertyMap'), {
 const PAGE_SIZE = 18;
 
 interface PropertyListingsGridProps {
-  listings: GuestyListing[];
-  cities: string[];
+  /** The whole catalog; filtering happens here, in the browser. */
+  listings: Property[];
+  destinationOptions: DestinationOptions;
   initialFilters?: PropertyFiltersValues;
 }
 
-interface SearchSuccess {
-  results: GuestyListing[];
-  pagination: { total: number };
-}
-
-interface SearchFailure {
-  error: string;
-}
-
 const PropertyListingsGrid = ({
-  listings: initialListings,
-  cities,
+  listings: allListings,
+  destinationOptions,
   initialFilters,
 }: PropertyListingsGridProps) => {
   const router = useRouter();
   const pathname = usePathname();
-  const [listings, setListings] = useState(initialListings);
+  const [listings, setListings] = useState(() =>
+    filterProperties(allListings, initialFilters ?? {}),
+  );
   const [page, setPage] = useState(1);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [resetKey, setResetKey] = useState(0);
   const [view, setView] = useState<'list' | 'map'>('list');
   const [activeFilters, setActiveFilters] = useState<PropertyFiltersValues>(
@@ -107,37 +99,12 @@ const PropertyListingsGrid = ({
     return listings.slice(start, start + PAGE_SIZE);
   }, [listings, page]);
 
-  const handleFilter = async (values: PropertyFiltersValues) => {
-    setIsLoading(true);
-    setError(null);
-
-    const params = new URLSearchParams({ all: 'true' });
-    for (const [key, value] of Object.entries(values)) {
-      if (value) {
-        params.set(key, value);
-      }
-    }
-    // Guesty requires "country" whenever "city" is set; this catalog is Colombia-only.
-    if (values.city) {
-      params.set('country', 'Colombia');
-    }
-
-    try {
-      const response = await fetch(`/api/guesty/search?${params.toString()}`);
-      const data = (await response.json()) as SearchSuccess | SearchFailure;
-
-      if (!response.ok || 'error' in data) {
-        throw new Error('error' in data ? data.error : 'request failed');
-      }
-
-      setListings(data.results);
-      setPage(1);
-      setActiveFilters(values);
-    } catch {
-      setError('No pudimos aplicar el filtro. Intente de nuevo.');
-    } finally {
-      setIsLoading(false);
-    }
+  // Dates are kept as part of the search (shown in the summary bar) but don't
+  // narrow the catalog: there is no availability source to check them against.
+  const handleFilter = (values: PropertyFiltersValues) => {
+    setListings(filterProperties(allListings, values));
+    setPage(1);
+    setActiveFilters(values);
   };
 
   // From the empty state: search again with some filters dropped, and show
@@ -145,17 +112,16 @@ const PropertyListingsGrid = ({
   const handleRelax = (values: PropertyFiltersValues) => {
     setFormValues(values);
     setResetKey((key) => key + 1);
-    void handleFilter(values);
+    handleFilter(values);
   };
 
   const handleClear = () => {
     setFormValues({});
-    setListings(initialListings);
+    setListings(allListings);
     setPage(1);
-    setError(null);
     setActiveFilters({});
     setResetKey((key) => key + 1);
-    // The active filters can come from the URL (e.g. a "city" link from the
+    // The active filters can come from the URL (e.g. a "destino" link from the
     // map popup or breadcrumb), so clearing the form must also clear those
     // query params — otherwise a refresh would silently reapply them.
     router.replace(pathname, { scroll: false });
@@ -201,10 +167,10 @@ const PropertyListingsGrid = ({
           >
             <PropertyFilters
               key={resetKey}
-              cities={cities}
+              destinationOptions={destinationOptions}
+              withDates={false}
               onSubmit={handleFilter}
               onClear={handleClear}
-              isLoading={isLoading}
               initialValues={formValues}
             />
           </motion.div>
@@ -214,7 +180,6 @@ const PropertyListingsGrid = ({
             isVisible={isPastFilters}
             onEdit={handleEditFilters}
           />
-          {error && <p className='text-danger text-sm mb-4'>{error}</p>}
 
           <div className='container mx-auto mb-4 flex items-center justify-between gap-3'>
             <p className='text-default-500 text-sm'>
@@ -255,7 +220,6 @@ const PropertyListingsGrid = ({
           {listings.length === 0 ? (
             <NoResults
               filters={activeFilters}
-              isLoading={isLoading}
               onRelax={handleRelax}
               onClear={handleClear}
             />
@@ -265,7 +229,7 @@ const PropertyListingsGrid = ({
             <div className='container mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6'>
               {pageListings.map((listing, index) => (
                 <PropertyCard
-                  key={listing._id}
+                  key={listing.id}
                   listing={listing}
                   index={index}
                   checkIn={activeFilters.checkIn}
