@@ -26,6 +26,8 @@ export const metadata: Metadata = {
   description: DEFAULT_DESCRIPTION,
   applicationName: SITE_NAME,
   ...pageMetadata({ locale: 'en_US' }),
+  // The English site is still a placeholder: keep it out of search results until it has content.
+  robots: { index: false, follow: false },
 };
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {

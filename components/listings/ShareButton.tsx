@@ -31,11 +31,15 @@ const ShareButton = ({
 }: ShareButtonProps) => {
   const [copied, setCopied] = useState(false);
 
-  // Always the public, canonical address: never localhost or a preview host
-  // (WhatsApp and Facebook can't reach those to build the link preview), and
-  // without the visitor's own ?checkIn=… search.
-  const getUrl = () =>
-    typeof window !== 'undefined' ? `${SITE_URL}${window.location.pathname}` : SITE_URL;
+  // The address of the site being visited (so a test copy shares its own
+  // pages), but never localhost, which WhatsApp and Facebook can't reach to
+  // build the link preview; and without the visitor's own ?checkIn=… search.
+  const getUrl = () => {
+    if (typeof window === 'undefined') return SITE_URL;
+
+    const isLocal = /^(localhost|127\.|\[::1\])/.test(window.location.hostname);
+    return `${isLocal ? SITE_URL : window.location.origin}${window.location.pathname}`;
+  };
 
   const handleAction = async (key: string) => {
     const url = getUrl();

@@ -3,9 +3,10 @@ import Menu from '@/components/menu/Menu';
 import PageBreadcrumbs from '@/components/breadcrumbs/PageBreadcrumbs';
 import FavoritesList from '@/components/listings/FavoritesList';
 import { spaceGrotesk } from '@/lib/fonts';
+import { pageMetadata } from '@/lib/seo';
 
 export const metadata = {
-  title: 'Favoritos',
+  ...pageMetadata({ title: 'Favoritos', description: 'Los alojamientos que guardó como favoritos en Vaivén.', path: '/favoritos' }),
   robots: { index: false },
 };
 

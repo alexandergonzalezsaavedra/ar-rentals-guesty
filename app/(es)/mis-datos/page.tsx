@@ -5,10 +5,11 @@ import Menu from '@/components/menu/Menu';
 import PageBreadcrumbs from '@/components/breadcrumbs/PageBreadcrumbs';
 import MyData from '@/components/consent/MyData';
 import { spaceGrotesk } from '@/lib/fonts';
+import { pageMetadata } from '@/lib/seo';
 
 // Personal to each visitor: nothing here for search engines.
 export const metadata: Metadata = {
-  title: 'Mis datos',
+  ...pageMetadata({ title: 'Mis datos', description: 'Lo que Vaivén guarda en este navegador y cómo cambiarlo o eliminarlo.', path: '/mis-datos' }),
   robots: { index: false },
 };
 

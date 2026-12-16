@@ -20,7 +20,7 @@ import { SHOW_CONTACT_CTA } from '@/lib/site';
 export const metadata: Metadata = pageMetadata({
   title: 'Nosotros',
   description:
-    'Vaivén es la marca de cortas estadías de AR Soluciones Inmobiliarias: más de 12 años administrando propiedades, con atención personalizada antes, durante y después de cada estancia.',
+    'Vaivén, la marca de cortas estadías de AR Soluciones Inmobiliarias: más de 12 años administrando propiedades con atención personalizada en cada estancia.',
   path: '/nosotros',
 });
 

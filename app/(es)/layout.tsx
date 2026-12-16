@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { Geist, Geist_Mono } from 'next/font/google';
 import '../globals.css';
 import { ProvidersUI } from '../heroproviders';
-import { DEFAULT_DESCRIPTION, SITE_NAME, SITE_TAGLINE, SITE_URL } from '@/lib/site';
+import { DEFAULT_DESCRIPTION, IS_INDEXABLE, SITE_NAME, SITE_TAGLINE, SITE_URL } from '@/lib/site';
 import { pageMetadata } from '@/lib/seo';
 import Footer from '@/components/footer/footer';
 import ClickBurst from '@/components/effects/ClickBurst';
@@ -32,6 +32,8 @@ export const metadata: Metadata = {
   description: DEFAULT_DESCRIPTION,
   applicationName: SITE_NAME,
   ...pageMetadata({ locale: 'es_CO' }),
+  // Test copies (netlify.app) stay out of search results; see IS_INDEXABLE.
+  ...(IS_INDEXABLE ? {} : { robots: { index: false, follow: false } }),
 };
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {

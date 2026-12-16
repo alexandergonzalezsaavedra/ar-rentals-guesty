@@ -39,7 +39,7 @@ import { SHOW_CONTACT_CTA } from '@/lib/site';
 export const metadata: Metadata = pageMetadata({
   title: 'Servicios para propietarios',
   description:
-    'Administración integral de propiedades para cortas estadías: precios dinámicos, marketing, fotografía profesional, limpieza, check-in, atención al huésped y publicación en Airbnb y Booking.',
+    'Administración integral de su propiedad para cortas estadías: precios dinámicos, marketing, fotografía, limpieza, check-in y publicación en Airbnb y Booking.',
   path: '/servicios',
 });
 

@@ -1,7 +1,19 @@
 // Public identity of the site, shared by metadata, Open Graph and structured data.
 // Social networks and search engines need absolute URLs, so everything that
 // points at the site is built from SITE_URL.
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://vaivencol.com').replace(/\/$/, '');
+//
+// Taken from NEXT_PUBLIC_SITE_URL if set, else from Netlify's URL (the site's
+// main address: rediseno-ar-rentals.netlify.app today, vaivencol.com once the
+// domain points to it), else the production domain.
+export const PRODUCTION_URL = 'https://vaivencol.com';
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || process.env.URL || PRODUCTION_URL).replace(/\/$/, '');
+
+/**
+ * Only the production domain is indexed: a test or preview copy (netlify.app)
+ * stays out of search results, so it never competes with the real site.
+ * Set NEXT_PUBLIC_ALLOW_INDEXING=true to index another domain on purpose.
+ */
+export const IS_INDEXABLE = SITE_URL === PRODUCTION_URL || process.env.NEXT_PUBLIC_ALLOW_INDEXING === 'true';
 export const SITE_NAME = 'Vaivén';
 
 /** Vaivén's multi-property booking engine (HotelSync), where the home search sends the visitor. */

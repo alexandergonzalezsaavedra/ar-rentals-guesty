@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next';
-import { SITE_URL } from '@/lib/site';
+import { IS_INDEXABLE, SITE_URL } from '@/lib/site';
 
 // API routes have nothing to index.
 const DISALLOW = ['/api/'];
@@ -40,6 +40,11 @@ const AI_AGENTS = [
 ];
 
 export default function robots(): MetadataRoute.Robots {
+  // A test copy (netlify.app) asks every crawler to stay out; see IS_INDEXABLE.
+  if (!IS_INDEXABLE) {
+    return { rules: [{ userAgent: '*', disallow: '/' }] };
+  }
+
   return {
     rules: [
       { userAgent: '*', allow: '/', disallow: DISALLOW },
