@@ -15,7 +15,7 @@ const HomeHeroContent = () => {
           Encuentre su próximo alojamiento
         </h1>
         <p className='max-w-xl text-2xl text-white/90 drop-shadow-lg'>
-          Arriendos cortos en los mejores destinos de Colombia, listos para reservar.
+          Cortas estadías en los mejores destinos de Colombia, listas para reservar.
         </p>
       </div>
 
