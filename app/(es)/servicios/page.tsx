@@ -43,8 +43,8 @@ export const metadata: Metadata = pageMetadata({
   path: '/servicios',
 });
 
-const PHONE_HREF = 'tel:+573143593612';
-const PHONE_LABEL = '+57 314 359 3612';
+const PHONE_HREF = 'tel:+573115066327';
+const PHONE_LABEL = '+57 311 506 6327';
 
 /** Everything included in the administration, in the order of the current site. */
 const INCLUDED: { icon: Icon; label: string }[] = [

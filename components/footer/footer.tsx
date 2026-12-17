@@ -63,8 +63,8 @@ const FooterLinkItem = ({ link, className }: { link: FooterLink; className: stri
     </button>
   );
 
-const PHONE_HREF = 'tel:+573143593612';
-const PHONE_LABEL = '+57 314 359 3612';
+const PHONE_HREF = 'tel:+573115066327';
+const PHONE_LABEL = '+57 311 506 6327';
 const EMAIL = 'contacto@arrentals.com.co';
 const ADDRESS =
   'Calle 22 # 1 - 67 Edificio Reserva del Mar, Playa Salguero, Santa Marta.';

@@ -13,7 +13,7 @@ import { EASE_BRAND } from '@/lib/easing';
 import { scrollToPropertySection } from './propertySections';
 
 // AR Rentals' contact line (same number shown in the footer).
-const WHATSAPP_NUMBER = '573143593612';
+const WHATSAPP_NUMBER = '573115066327';
 
 interface MobileBookingNavProps {
   title: string;
