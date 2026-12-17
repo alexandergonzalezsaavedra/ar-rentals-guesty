@@ -10,6 +10,7 @@ import {
   IconUsers,
 } from '@tabler/icons-react';
 import { EASE_BRAND } from '@/lib/easing';
+import { trackInitiateCheckout } from '@/lib/metaPixel';
 import type { Property } from '@/lib/properties';
 import DotArrowLabel from './DotArrowLabel';
 import PropertyActions from './PropertyActions';
@@ -111,6 +112,7 @@ const PropertyHero = ({ listing, bookingUrl }: PropertyHeroProps) => {
             <Button
               as='a'
               href={bookingUrl}
+              onPress={() => trackInitiateCheckout(listing.title)}
               color='primary'
               radius='full'
               size='lg'

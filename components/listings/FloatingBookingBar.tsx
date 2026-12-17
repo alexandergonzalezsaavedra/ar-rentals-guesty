@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { IconCalendarCheck } from '@tabler/icons-react';
 import { EASE_BRAND } from '@/lib/easing';
 import { spaceGrotesk } from '@/lib/fonts';
+import { trackInitiateCheckout } from '@/lib/metaPixel';
 
 interface FloatingBookingBarProps {
   title: string;
@@ -32,6 +33,7 @@ const FloatingBookingBar = ({ title, bookingUrl, isVisible }: FloatingBookingBar
         </div>
         <a
           href={bookingUrl}
+          onClick={() => trackInitiateCheckout(title)}
           className='flex h-12 shrink-0 items-center gap-2 rounded-full bg-primary px-6 font-bold text-white shadow-md transition-transform hover:scale-[1.03] active:scale-95'
         >
           <IconCalendarCheck size={20} />

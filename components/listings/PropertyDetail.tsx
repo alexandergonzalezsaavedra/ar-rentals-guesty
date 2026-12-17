@@ -29,6 +29,7 @@ import PropertyActions from './PropertyActions';
 import HighlightedHeading from '@/components/listings/HighlightedHeading';
 import { EASE_BRAND } from '@/lib/easing';
 import { trackPropertyView } from '@/lib/tracking';
+import { trackContact } from '@/lib/metaPixel';
 import { propertyWhatsappHref } from '@/lib/whatsapp';
 
 const PropertyLocationMap = dynamic(() => import('./PropertyLocationMap'), {
@@ -397,6 +398,7 @@ const PropertyDetail = ({ listing, bookingUrl }: PropertyDetailProps) => {
                 <PropertyActions listing={listing} />
                 <a
                   href={propertyWhatsappHref(listing.title)}
+                  onClick={() => trackContact(listing.title)}
                   target='_blank'
                   rel='noopener noreferrer'
                   aria-label='Escribir por WhatsApp'

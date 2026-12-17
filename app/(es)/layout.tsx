@@ -9,7 +9,6 @@ import ClickBurst from '@/components/effects/ClickBurst';
 import CursorFluid from '@/components/effects/CursorFluid';
 import SiteCursor from '@/components/effects/SiteCursor';
 import CookieConsent from '@/components/consent/CookieConsent';
-import MetaPixel from '@/components/consent/MetaPixel';
 import TrackingInitializer from '@/components/consent/TrackingInitializer';
 
 const geistSans = Geist({
@@ -46,6 +45,33 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
       data-scroll-behavior='smooth'
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased light text-foreground bg-background`}
     >
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+<!-- Meta Pixel Code -->
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '29535145232805079');
+fbq('track', 'PageView');
+`,
+          }}
+        />
+        <noscript
+          dangerouslySetInnerHTML={{
+            __html: `<img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=29535145232805079&ev=PageView&noscript=1"
+/>
+<!-- End Meta Pixel Code -->`,
+          }}
+        />
+      </head>
       <body className='min-h-full flex flex-col'>
         <ProvidersUI>
           <ClickBurst />
@@ -53,7 +79,6 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
           <SiteCursor />
           <CookieConsent />
           <TrackingInitializer />
-          <MetaPixel />
           {children}
           <footer>
             <Footer />

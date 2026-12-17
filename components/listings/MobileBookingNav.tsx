@@ -10,6 +10,7 @@ import {
 } from '@tabler/icons-react';
 import { motion } from 'framer-motion';
 import { EASE_BRAND } from '@/lib/easing';
+import { trackContact, trackInitiateCheckout } from '@/lib/metaPixel';
 import { propertyWhatsappHref } from '@/lib/whatsapp';
 import { scrollToPropertySection } from './propertySections';
 
@@ -90,6 +91,7 @@ const MobileBookingNav = ({
       <div className='absolute bottom-[calc(1.75rem+env(safe-area-inset-bottom))] left-1/2 flex -translate-x-1/2 items-center gap-3'>
         <a
           href={propertyWhatsappHref(title)}
+          onClick={() => trackContact(title)}
           target='_blank'
           rel='noopener noreferrer'
           aria-label='Escribir por WhatsApp'
@@ -99,6 +101,7 @@ const MobileBookingNav = ({
         </a>
         <a
           href={bookingUrl}
+          onClick={() => trackInitiateCheckout(title)}
           aria-label='Ver disponibilidad y reservar'
           className='flex size-14 items-center justify-center rounded-full bg-primary text-white shadow-lg ring-4 ring-background active:scale-95'
         >
