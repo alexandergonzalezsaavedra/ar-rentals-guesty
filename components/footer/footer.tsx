@@ -77,7 +77,7 @@ const socialLinks = [
   },
   {
     label: 'Instagram',
-    href: 'https://www.instagram.com/arrentalsoficial/',
+    href: 'https://www.instagram.com/vaivenestadias',
     icon: IconBrandInstagram,
   },
 ];

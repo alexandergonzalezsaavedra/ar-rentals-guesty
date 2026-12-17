@@ -188,7 +188,7 @@ const Menu = () => {
           </Button>
           <Button
             as='a'
-            href='https://www.instagram.com/arrentalsoficial/'
+            href='https://www.instagram.com/vaivenestadias'
             target='_blank'
             rel='noopener noreferrer'
             className='bg-primary shadow-sm rounded-full'
