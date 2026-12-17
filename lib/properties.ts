@@ -118,16 +118,22 @@ export function isInDestination(property: Pick<Property, 'title' | 'address' | '
 export interface PropertyFilterValues {
   destination?: string;
   minOccupancy?: string;
+  numberOfBedrooms?: string;
+  numberOfBathrooms?: string;
 }
 
-/** Filters the catalog locally by destination and minimum guests. */
+/** Filters the catalog locally by destination, minimum guests, and minimum bedrooms and bathrooms. */
 export function filterProperties(properties: Property[], filters: PropertyFilterValues): Property[] {
   const minGuests = Number(filters.minOccupancy ?? 0);
+  const minBedrooms = Number(filters.numberOfBedrooms ?? 0);
+  const minBathrooms = Number(filters.numberOfBathrooms ?? 0);
 
   return properties.filter(
     (property) =>
       (!filters.destination || isInDestination(property, filters.destination)) &&
-      property.accommodates >= minGuests,
+      property.accommodates >= minGuests &&
+      property.bedrooms >= minBedrooms &&
+      property.bathrooms >= minBathrooms,
   );
 }
 

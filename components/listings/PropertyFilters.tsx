@@ -10,6 +10,8 @@ import {
 } from '@internationalized/date';
 import {
   IconBabyCarriage,
+  IconBath,
+  IconBed,
   IconFilter,
   IconUser,
   IconX,
@@ -23,6 +25,8 @@ export interface PropertyFiltersValues {
   destination?: string;
   checkIn?: string;
   checkOut?: string;
+  numberOfBedrooms?: string;
+  numberOfBathrooms?: string;
   minOccupancy?: string;
   adults?: string;
   children?: string;
@@ -37,8 +41,12 @@ interface PropertyFiltersProps {
   variant?: 'solid' | 'glass';
   /** Show the stay dates (the home search, which sends them to the booking engine). Default true. */
   withDates?: boolean;
+  /** Show the minimum bedrooms and bathrooms (the listing page, which filters the local catalog; the booking engine has neither). Default false. */
+  withRooms?: boolean;
 }
 
+const MAX_BEDROOMS = 5;
+const MAX_BATHROOMS = 3;
 const MAX_ADULTS = 8;
 const MAX_CHILDREN = 5;
 
@@ -50,8 +58,31 @@ const PropertyFilters = ({
   initialValues,
   variant = 'solid',
   withDates = true,
+  withRooms = false,
 }: PropertyFiltersProps) => {
   const isGlass = variant === 'glass';
+  const dividerColor = isGlass ? 'border-default-200/60' : 'border-default-200';
+  // Without dates (the listing page) everything fits one row on wide screens. Four steppers
+  // need a wider container than two, so the row starts later then; there they keep the label
+  // above the buttons. Full class names, so Tailwind finds them.
+  const row = withDates
+    ? null
+    : withRooms
+      ? {
+          wrap: '@6xl:flex @6xl:items-center @6xl:gap-3',
+          destination: '@6xl:flex-1',
+          steppers: '@6xl:mt-0 @6xl:flex-[2.8] @6xl:px-0',
+          actions: '@6xl:mt-0 @6xl:shrink-0 @6xl:items-center',
+          submit: '@6xl:h-14 @6xl:px-8',
+        }
+      : {
+          wrap: '@4xl:flex @4xl:items-center @4xl:gap-3',
+          destination: '@4xl:flex-1',
+          steppers: '@4xl:mt-0 @4xl:flex-[1.2] @4xl:px-0',
+          actions: '@4xl:mt-0 @4xl:shrink-0 @4xl:items-center',
+          submit: '@4xl:h-14 @4xl:px-8',
+        };
+  const inlineSteppers = !withDates && !withRooms;
   const [dateError, setDateError] = useState<string | null>(null);
   const [destination, setDestination] = useState(initialValues?.destination);
   const [checkInDate, setCheckInDate] = useState<DateValue | null>(() =>
@@ -59,6 +90,12 @@ const PropertyFilters = ({
   );
   const [checkOutDate, setCheckOutDate] = useState<DateValue | null>(() =>
     initialValues?.checkOut ? parseDate(initialValues.checkOut) : null,
+  );
+  const [bedrooms, setBedrooms] = useState(() =>
+    Number(initialValues?.numberOfBedrooms ?? 0),
+  );
+  const [bathrooms, setBathrooms] = useState(() =>
+    Number(initialValues?.numberOfBathrooms ?? 0),
   );
   const [adultsCount, setAdultsCount] = useState(() =>
     Math.max(1, Number(initialValues?.adults ?? 1)),
@@ -77,6 +114,8 @@ const PropertyFilters = ({
       destination,
       checkIn: checkInDate?.toString(),
       checkOut: checkOutDate?.toString(),
+      numberOfBedrooms: withRooms && bedrooms > 0 ? String(bedrooms) : undefined,
+      numberOfBathrooms: withRooms && bathrooms > 0 ? String(bathrooms) : undefined,
       adults: adultsCount > 0 ? String(adultsCount) : undefined,
       children: adultsCount > 0 ? String(childrenCount) : undefined,
       minOccupancy:
@@ -107,9 +146,8 @@ const PropertyFilters = ({
           : '@container mb-6 bg-content1 p-4 sm:p-6 rounded-2xl shadow-2xl scroll-mt-4'
       }
     >
-      {/* Without dates (the listing page) everything fits one row on wide screens: destination, guests, search. */}
-      <div className={withDates ? '' : '@4xl:flex @4xl:items-center @4xl:gap-3'}>
-        <div className={withDates ? 'grid grid-cols-1 @sm:grid-cols-3 gap-3' : 'grid grid-cols-1 gap-3 @4xl:flex-1'}>
+      <div className={row?.wrap ?? ''}>
+        <div className={row ? `grid grid-cols-1 gap-3 ${row.destination}` : 'grid grid-cols-1 @sm:grid-cols-3 gap-3'}>
           {withDates && (
             <div className='@sm:col-span-2'>
               <StayDatesPicker
@@ -134,11 +172,9 @@ const PropertyFilters = ({
         </div>
 
         <div
-          className={`${
-            isGlass
-              ? 'mt-4 grid grid-cols-2 divide-x divide-default-200/60 bg-content1/50 rounded-lg px-4'
-              : 'mt-4 grid grid-cols-2 divide-x divide-default-200 bg-default-50 rounded-xl px-4'
-          } ${withDates ? '' : '@4xl:mt-0 @4xl:flex-[1.2] @4xl:px-0'}`}
+          className={`mt-4 grid grid-cols-2 px-4 ${
+            isGlass ? 'divide-default-200/60 bg-content1/50 rounded-lg' : 'divide-default-200 bg-default-50 rounded-xl'
+          } ${withRooms ? '@lg:grid-cols-4' : 'divide-x'} ${row?.steppers ?? ''}`}
         >
           <Stepper
             label='Adultos'
@@ -148,7 +184,8 @@ const PropertyFilters = ({
             min={1}
             max={MAX_ADULTS}
             onChange={setAdultsCount}
-            inlineOnWide={!withDates}
+            inlineOnWide={inlineSteppers}
+            className={withRooms ? `border-b border-r @lg:border-b-0 ${dividerColor}` : ''}
           />
 
           <Stepper
@@ -159,18 +196,43 @@ const PropertyFilters = ({
             min={0}
             max={MAX_CHILDREN}
             onChange={setChildrenCount}
-            inlineOnWide={!withDates}
+            inlineOnWide={inlineSteppers}
+            className={withRooms ? `border-b @lg:border-b-0 @lg:border-r ${dividerColor}` : ''}
           />
 
+          {withRooms && (
+            <>
+              <Stepper
+                label='Habitaciones'
+                tooltip='Cantidad mínima de habitaciones'
+                icon={<IconBed size={16} />}
+                value={bedrooms}
+                min={0}
+                max={MAX_BEDROOMS}
+                onChange={setBedrooms}
+                className={`border-r ${dividerColor}`}
+              />
+
+              <Stepper
+                label='Baños'
+                tooltip='Cantidad mínima de baños'
+                icon={<IconBath size={16} />}
+                value={bathrooms}
+                min={0}
+                max={MAX_BATHROOMS}
+                onChange={setBathrooms}
+              />
+            </>
+          )}
         </div>
 
-        <div className={`flex gap-2 mt-4 ${withDates ? '' : '@4xl:mt-0 @4xl:shrink-0 @4xl:items-center'}`}>
+        <div className={`flex gap-2 mt-4 ${row?.actions ?? ''}`}>
           <Button
             type='submit'
             color='primary'
             isLoading={isLoading}
             startContent={!isLoading && <IconFilter size={16} />}
-            className={`flex-1 text-white font-medium ${withDates ? '' : '@4xl:h-14 @4xl:px-8'}`}
+            className={`flex-1 text-white font-medium ${row?.submit ?? ''}`}
             radius='full'
           >
             Buscar alojamiento

@@ -32,6 +32,8 @@ export function describeFilters(filters: PropertyFiltersValues): string[] {
     dates,
     plural(filters.adults, 'adulto', 'adultos'),
     plural(filters.children, 'niño', 'niños'),
+    plural(filters.numberOfBedrooms, 'habitación', 'habitaciones'),
+    plural(filters.numberOfBathrooms, 'baño', 'baños'),
   ].filter((label): label is string => Boolean(label));
 }
 

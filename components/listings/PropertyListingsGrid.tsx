@@ -169,6 +169,7 @@ const PropertyListingsGrid = ({
               key={resetKey}
               destinationOptions={destinationOptions}
               withDates={false}
+              withRooms
               onSubmit={handleFilter}
               onClear={handleClear}
               initialValues={formValues}

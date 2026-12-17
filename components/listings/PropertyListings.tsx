@@ -16,6 +16,8 @@ export default async function PropertyListings({
   const initialFilters: PropertyFiltersValues = {
     destination: firstValue(searchParams?.destino),
     minOccupancy: firstValue(searchParams?.minOccupancy),
+    numberOfBedrooms: firstValue(searchParams?.numberOfBedrooms),
+    numberOfBathrooms: firstValue(searchParams?.numberOfBathrooms),
     adults: firstValue(searchParams?.adults),
     children: firstValue(searchParams?.children),
   };
