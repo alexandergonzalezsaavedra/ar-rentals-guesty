@@ -119,7 +119,7 @@ const DiscoverPlaces = () => {
       <div className={`${dmSans.className} w-full px-4 text-center`}>
         <span className='inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-4 py-1.5 text-sm font-semibold text-primary'>
           <IconStarFilled size={14} />
-          #1 en rentas cortas Colombia
+          #1 en cortas estadías en Colombia
         </span>
 
         <h2
