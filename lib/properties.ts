@@ -87,6 +87,22 @@ export interface Building {
   units: BuildingUnit[];
 }
 
+/** What the /edificios listing shows of a building, without its units and texts. */
+export interface BuildingSummary {
+  id: string;
+  name: string;
+  slug: string;
+  path: string;
+  city: string;
+  image: string;
+  unitCount: number;
+}
+
+/** Address of a building's page, e.g. "/edificios/porto-horizonte". */
+export function buildingPath(building: Pick<Building, 'name'>): string {
+  return `/edificios/${slugify(building.name)}`;
+}
+
 /** URL slug for a property's city, e.g. "santa-marta". */
 export function buildCitySlug(property: Pick<Property, 'address'>): string {
   return slugify(property.address.city);

@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next';
-import { listProperties } from '@/lib/catalog';
+import { listBuildings, listProperties } from '@/lib/catalog';
 import { propertyPath } from '@/lib/properties';
 import { SITE_URL } from '@/lib/site';
 
@@ -17,6 +17,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const pages: MetadataRoute.Sitemap = [
     { url: SITE_URL, changeFrequency: 'weekly', priority: 1 },
     { url: `${SITE_URL}/alojamiento`, changeFrequency: 'daily', priority: 0.9 },
+    { url: `${SITE_URL}/edificios`, changeFrequency: 'weekly', priority: 0.8 },
+    ...listBuildings().map(({ path, image }) => ({
+      url: `${SITE_URL}${path}`,
+      changeFrequency: 'weekly' as const,
+      priority: 0.7,
+      images: image ? [absolute(image)] : [],
+    })),
     { url: `${SITE_URL}/lugares-turisticos`, changeFrequency: 'monthly', priority: 0.6 },
     { url: `${SITE_URL}/destinos`, changeFrequency: 'monthly', priority: 0.5 },
     { url: `${SITE_URL}/nosotros`, changeFrequency: 'monthly', priority: 0.5 },

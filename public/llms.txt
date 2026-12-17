@@ -61,6 +61,7 @@ Contacto directo: WhatsApp / teléfono +57 311 506 6327 · contacto@arrentals.co
 - [Inicio](https://vaivencol.com/): buscador de alojamiento por fechas, zona y huéspedes.
 - [Alojamiento](https://vaivencol.com/alojamiento): listado completo de apartamentos y lofts con precio por noche.
 - [Alojamiento en Santa Marta](https://vaivencol.com/alojamiento?city=Santa%20Marta): propiedades filtradas en Santa Marta.
+- [Edificios](https://vaivencol.com/edificios): edificios donde Vaivén tiene alojamientos, con las unidades de cada uno.
 - [Destinos](https://vaivencol.com/destinos): destinos de Colombia donde Vaivén tiene alojamientos.
 - [Lugares turísticos](https://vaivencol.com/lugares-turisticos): playas, parques, historia, sitios de interés y vida nocturna cerca de los alojamientos.
 - [Nosotros](https://vaivencol.com/nosotros): quiénes somos, equipo, misión y experiencia.

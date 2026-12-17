@@ -18,6 +18,7 @@ import ButtonChangeTheme from '../theme/ButtonChangeTheme';
 import {
   IconBrandFacebook,
   IconBrandInstagram,
+  IconBuilding,
   IconHeart,
   IconMap2,
 } from '@tabler/icons-react';
@@ -34,6 +35,7 @@ const Menu = () => {
   const [isMenuOpen, setIsMenuOpen] = React.useState(false);
 
   const isAlojamientoActive = isActivePath(pathname, '/alojamiento');
+  const isEdificiosActive = isActivePath(pathname, '/edificios');
   const isDestinosActive = isActivePath(pathname, '/lugares-turisticos');
 
   const { favorites } = useFavorites();
@@ -45,6 +47,12 @@ const Menu = () => {
       href: '/alojamiento',
       icon: ConciergeBell,
       isActive: isAlojamientoActive,
+    },
+    {
+      label: 'Edificios',
+      href: '/edificios',
+      icon: IconBuilding,
+      isActive: isEdificiosActive,
     },
     {
       label: 'Destinos',
@@ -115,10 +123,30 @@ const Menu = () => {
             >
               <span className='flex flex-row items-center gap-1'>
                 <ConciergeBell
-                  className={`${isAlojamientoActive ? 'text-primary' : 'text-default'} transition-transform duration-300 ease-out group-hover:-rotate-12 group-hover:scale-110`}
+                  className={`${isAlojamientoActive ? 'text-primary' : 'text-default'} hidden transition-transform duration-300 ease-out group-hover:-rotate-12 group-hover:scale-110 md:block`}
                   size={18}
                 />
                 Alojamiento
+              </span>
+            </Button>
+            <Button
+              as='a'
+              href='/edificios'
+              radius='full'
+              size='sm'
+              variant={isEdificiosActive ? 'solid' : 'light'}
+              className={
+                isEdificiosActive
+                  ? 'group bg-content1 text-foreground font-semibold shadow-sm'
+                  : 'group bg-transparent text-default-500 font-medium'
+              }
+            >
+              <span className='flex flex-row items-center gap-1'>
+                <IconBuilding
+                  className={`${isEdificiosActive ? 'text-primary' : 'text-default'} hidden transition-transform duration-300 ease-out group-hover:-translate-y-0.5 group-hover:scale-110 md:block`}
+                  size={18}
+                />
+                Edificios
               </span>
             </Button>
             <Button
@@ -135,7 +163,7 @@ const Menu = () => {
             >
               <span className='flex flex-row items-center gap-1'>
                 <IconMap2
-                  className={`${isDestinosActive ? 'text-primary' : 'text-default'} transition-transform duration-300 ease-out group-hover:-translate-y-0.5 group-hover:scale-110`}
+                  className={`${isDestinosActive ? 'text-primary' : 'text-default'} hidden transition-transform duration-300 ease-out group-hover:-translate-y-0.5 group-hover:scale-110 md:block`}
                   size={18}
                 />
                 Destinos
@@ -207,7 +235,11 @@ const Menu = () => {
       <NavbarMenu>
         <div className='grid grid-cols-2 gap-4 pt-6'>
           {mobileMenuItems.map(({ label, href, icon: Icon, isActive }) => (
-            <NavbarMenuItem key={label}>
+            <NavbarMenuItem
+              key={label}
+              // With an odd number of entries, the last one fills its row.
+              className='last:odd:col-span-2'
+            >
               <Link
                 href={href}
                 onClick={() => setIsMenuOpen(false)}

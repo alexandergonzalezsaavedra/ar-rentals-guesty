@@ -1,8 +1,11 @@
 import edificiosData from '@/lib/data/edificios.json';
+import { slugify } from '@/lib/slugify';
 import {
   buildCitySlug,
   buildTitleSlug,
+  buildingPath,
   type Building,
+  type BuildingSummary,
   type BuildingUnit,
   type DestinationOptions,
   type Property,
@@ -103,6 +106,31 @@ export async function getPropertyBySlug(citySlug: string, titleSlug: string): Pr
       (property) => buildCitySlug(property) === citySlug && buildTitleSlug(property) === titleSlug,
     ) ?? null
   );
+}
+
+/** The buildings that have units to rent, by name. */
+export function listBuildings(): BuildingSummary[] {
+  return BUILDINGS.filter((building) => building.units.length > 0)
+    .map((building) => ({
+      id: building.id,
+      name: building.name,
+      slug: slugify(building.name),
+      path: buildingPath(building),
+      city: building.city,
+      image: building.images[0] ?? '',
+      unitCount: building.units.length,
+    }))
+    .sort((a, b) => a.name.localeCompare(b.name, 'es'));
+}
+
+/** The building (with units to rent) whose name matches the URL segment, or null. */
+export function getBuildingBySlug(slug: string): Building | null {
+  return BUILDINGS.find((building) => building.units.length > 0 && slugify(building.name) === slug) ?? null;
+}
+
+/** The units of a building, as catalog entries. */
+export function listBuildingUnits(buildingId: string): Property[] {
+  return PROPERTIES.filter((property) => property.building?.id === buildingId);
 }
 
 /** Options for the "Destino" filter: every city, and every building with its cover photo. */
