@@ -10,10 +10,8 @@ import {
 } from '@tabler/icons-react';
 import { motion } from 'framer-motion';
 import { EASE_BRAND } from '@/lib/easing';
+import { propertyWhatsappHref } from '@/lib/whatsapp';
 import { scrollToPropertySection } from './propertySections';
-
-// AR Rentals' contact line (same number shown in the footer).
-const WHATSAPP_NUMBER = '573115066327';
 
 interface MobileBookingNavProps {
   title: string;
@@ -31,10 +29,6 @@ const MobileBookingNav = ({
   hasAmenities,
   hasLocation,
 }: MobileBookingNavProps) => {
-  const whatsappHref = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-    `Hola, quiero más información sobre ${title}`,
-  )}`;
-
   return (
     // Mobile only (hidden from lg): rises from below the screen shortly after the page loads.
     <motion.nav
@@ -95,7 +89,7 @@ const MobileBookingNav = ({
       {/* The two actions that matter most sit raised in the middle: ask on WhatsApp, or book. */}
       <div className='absolute bottom-[calc(1.75rem+env(safe-area-inset-bottom))] left-1/2 flex -translate-x-1/2 items-center gap-3'>
         <a
-          href={whatsappHref}
+          href={propertyWhatsappHref(title)}
           target='_blank'
           rel='noopener noreferrer'
           aria-label='Escribir por WhatsApp'

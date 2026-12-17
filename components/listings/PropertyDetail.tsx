@@ -7,6 +7,7 @@ import { Spinner } from '@heroui/react';
 import {
   IconBath,
   IconBed,
+  IconBrandWhatsapp,
   IconCheck,
   IconHome2,
   IconInfoCircle,
@@ -28,6 +29,7 @@ import PropertyActions from './PropertyActions';
 import HighlightedHeading from '@/components/listings/HighlightedHeading';
 import { EASE_BRAND } from '@/lib/easing';
 import { trackPropertyView } from '@/lib/tracking';
+import { propertyWhatsappHref } from '@/lib/whatsapp';
 
 const PropertyLocationMap = dynamic(() => import('./PropertyLocationMap'), {
   ssr: false,
@@ -371,7 +373,7 @@ const PropertyDetail = ({ listing, bookingUrl }: PropertyDetailProps) => {
         id='property-overview'
         className='mt-6 scroll-mt-20 lg:flex lg:items-start lg:gap-6'
       >
-        {/* Desktop: the section menu, and once the hero has scrolled away, the share and favorite buttons rising in beneath it. */}
+        {/* Desktop: the section menu, and once the hero has scrolled away, the share, favorite and WhatsApp buttons rising in beneath it. */}
         <div className='z-30 hidden shrink-0 flex-col items-start gap-3 self-start lg:sticky lg:top-24 lg:flex'>
           <PropertyDetailSidebar
             hasDescription={hasDescription}
@@ -393,6 +395,16 @@ const PropertyDetail = ({ listing, bookingUrl }: PropertyDetailProps) => {
                 className='flex w-16 flex-col items-center gap-3'
               >
                 <PropertyActions listing={listing} />
+                <a
+                  href={propertyWhatsappHref(listing.title)}
+                  target='_blank'
+                  rel='noopener noreferrer'
+                  aria-label='Escribir por WhatsApp'
+                  title='Escribir por WhatsApp'
+                  className='flex size-12 items-center justify-center rounded-full bg-primary text-white shadow-lg transition-transform hover:scale-105 active:scale-90'
+                >
+                  <IconBrandWhatsapp size={24} />
+                </a>
               </motion.div>
             )}
           </AnimatePresence>
