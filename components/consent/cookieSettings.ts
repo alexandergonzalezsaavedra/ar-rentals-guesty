@@ -42,7 +42,7 @@ export const CONSENT_COPY: Record<ConsentCategory, { title: string; description:
   advertising: {
     title: 'Cookies de publicidad',
     description:
-      'Nos permiten mostrarte anuncios relevantes basados en tus intereses y en las propiedades que visitas. Pueden provenir de terceros asociados.',
+      'Nos permiten mostrarte anuncios relevantes basados en tus intereses y en las propiedades que visitas. Pueden provenir de terceros asociados, como Meta (Facebook e Instagram).',
   },
   adTracking: {
     title: 'Cookies de seguimiento publicitario',

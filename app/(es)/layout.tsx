@@ -9,6 +9,7 @@ import ClickBurst from '@/components/effects/ClickBurst';
 import CursorFluid from '@/components/effects/CursorFluid';
 import SiteCursor from '@/components/effects/SiteCursor';
 import CookieConsent from '@/components/consent/CookieConsent';
+import MetaPixel from '@/components/consent/MetaPixel';
 import TrackingInitializer from '@/components/consent/TrackingInitializer';
 
 const geistSans = Geist({
@@ -52,6 +53,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
           <SiteCursor />
           <CookieConsent />
           <TrackingInitializer />
+          <MetaPixel />
           {children}
           <footer>
             <Footer />
