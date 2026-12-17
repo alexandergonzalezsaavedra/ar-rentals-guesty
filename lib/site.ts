@@ -47,7 +47,7 @@ export function bookingEnginePropertyUrl(
 
 /** Contact calls to action (the "¿Eres propietario?" blocks and the footer's Contacto link). Hidden for now; set to true to bring them back. */
 export const SHOW_CONTACT_CTA = false;
-export const SITE_TAGLINE = 'Cortas estadías en Colombia';
+export const SITE_TAGLINE = 'Rentas cortas en Colombia';
 export const DEFAULT_DESCRIPTION =
   'Apartamentos y casas para estadías cortas en Santa Marta y otros destinos de Colombia.';
 
@@ -56,7 +56,7 @@ export const DEFAULT_OG_IMAGE = {
   url: '/og-vaiven.jpg',
   width: 1200,
   height: 630,
-  alt: 'Vaivén, cortas estadías en Colombia',
+  alt: 'Vaivén, rentas cortas en Colombia',
 };
 
 /** Plain-text excerpt for meta descriptions: collapses whitespace and cuts at a word near `max`. */
