@@ -65,9 +65,8 @@ const FooterLinkItem = ({ link, className }: { link: FooterLink; className: stri
 
 const PHONE_HREF = 'tel:+573115066327';
 const PHONE_LABEL = '+57 311 506 6327';
-const EMAIL = 'contacto@arrentals.com.co';
-const ADDRESS =
-  'Calle 22 # 1 - 67 Edificio Reserva del Mar, Playa Salguero, Santa Marta.';
+const EMAIL = 'contacto@vaivencol.com';
+const ADDRESS = 'Carrera 2 # 20 – 134, Playa Salguero, Santa Marta, Colombia.';
 
 const socialLinks = [
   {
