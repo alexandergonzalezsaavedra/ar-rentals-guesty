@@ -6,6 +6,7 @@ import BuildingCard from '@/components/listings/BuildingCard';
 import { listBuildings } from '@/lib/catalog';
 import { spaceGrotesk } from '@/lib/fonts';
 import { pageMetadata } from '@/lib/seo';
+import FloatingWhatsapp from '@/components/contact/FloatingWhatsapp';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Edificios',
@@ -37,6 +38,7 @@ export default function EdificiosPage() {
           ))}
         </div>
       </main>
+      <FloatingWhatsapp page='Edificios' />
     </>
   );
 }

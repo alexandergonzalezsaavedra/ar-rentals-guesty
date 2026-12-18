@@ -6,9 +6,9 @@ declare global {
   }
 }
 
-/** The visitor opens a WhatsApp chat about a property. */
-export function trackContact(propertyTitle: string): void {
-  window.fbq?.('track', 'Contact', { content_name: propertyTitle });
+/** The visitor opens a WhatsApp chat: about a property (its title), or from a page's floating button. */
+export function trackContact(contentName: string): void {
+  window.fbq?.('track', 'Contact', { content_name: contentName });
 }
 
 /** The visitor leaves for the booking engine to check dates and book a property. */

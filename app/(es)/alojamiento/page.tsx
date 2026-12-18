@@ -4,6 +4,7 @@ import { pageMetadata } from '@/lib/seo';
 import Menu from '@/components/menu/Menu';
 import PropertyListings from '@/components/listings/PropertyListings';
 import PageBreadcrumbs from '@/components/breadcrumbs/PageBreadcrumbs';
+import FloatingWhatsapp from '@/components/contact/FloatingWhatsapp';
 
 function destinationFrom(searchParams: Record<string, string | string[] | undefined>): string | undefined {
   const destination = searchParams.destino;
@@ -41,6 +42,7 @@ export default async function AlojamientoPage(
         <h1 className='sr-only'>Alojamiento en {city ?? 'Colombia'} para estadías cortas</h1>
         <PropertyListings searchParams={searchParams} />
       </main>
+      <FloatingWhatsapp page='Alojamiento' />
     </>
   );
 }

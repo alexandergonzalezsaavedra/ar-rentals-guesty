@@ -3,6 +3,7 @@ import Menu from '@/components/menu/Menu';
 import { pageMetadata } from '@/lib/seo';
 import HomeHero, { HERO_POSTER } from '@/components/listings/HomeHero';
 import DiscoverPlaces from '@/components/listings/DiscoverPlaces';
+import FloatingWhatsapp from '@/components/contact/FloatingWhatsapp';
 
 export const metadata: Metadata = pageMetadata({ path: '/' });
 
@@ -24,6 +25,7 @@ export default function Home() {
         <HomeHero />
         <DiscoverPlaces />
       </main>
+      <FloatingWhatsapp page='Inicio' />
     </>
   );
 }

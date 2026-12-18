@@ -7,6 +7,7 @@ import LugaresTuristicosTabs from '@/components/listings/LugaresTuristicosTabs';
 import { spaceGrotesk } from '@/lib/fonts';
 import { pageMetadata } from '@/lib/seo';
 import ScrollLine from '@/components/effects/ScrollLine';
+import FloatingWhatsapp from '@/components/contact/FloatingWhatsapp';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Lugares turísticos en Santa Marta',
@@ -57,6 +58,7 @@ export default function LugaresTuristicosPage() {
           </div>
         </div>
       </main>
+      <FloatingWhatsapp page='Lugares turísticos' />
     </>
   );
 }
