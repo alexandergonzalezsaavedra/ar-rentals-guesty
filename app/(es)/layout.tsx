@@ -56,6 +56,16 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
 `,
           }}
         />
+        <script async src='https://www.googletagmanager.com/gtm.js?id=GTM-T6PBXKN8'></script>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+`,
+          }}
+        />
         <script
           dangerouslySetInnerHTML={{
             __html: `
