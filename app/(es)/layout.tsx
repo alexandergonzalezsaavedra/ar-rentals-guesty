@@ -46,6 +46,16 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased light text-foreground bg-background`}
     >
       <head>
+        <script async src='https://www.googletagmanager.com/gtm.js?id=GTM-MJBK9ND2'></script>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+`,
+          }}
+        />
         <script
           dangerouslySetInnerHTML={{
             __html: `
