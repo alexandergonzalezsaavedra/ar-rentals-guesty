@@ -8,6 +8,8 @@ import { spaceGrotesk } from '@/lib/fonts';
 import { pageMetadata } from '@/lib/seo';
 import ScrollLine from '@/components/effects/ScrollLine';
 import FloatingWhatsapp from '@/components/contact/FloatingWhatsapp';
+import JsonLd from '@/components/seo/JsonLd';
+import { pageJsonLd } from '@/lib/structuredData';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Lugares turísticos en Santa Marta',
@@ -16,9 +18,58 @@ export const metadata: Metadata = pageMetadata({
   path: '/lugares-turisticos',
 });
 
+// The places shown in the tabs, for the page's structured data. The tabs'
+// own list lives in a client component, which a server page can't read
+// values from: keep both in step when a place is added or removed.
+const PLACES = [
+  'Playa Blanca',
+  'Playa Cristal',
+  'Playa Cinto',
+  'Bahía Concha',
+  'El Rodadero',
+  'Taganga',
+  'Parque Nacional Natural Tayrona',
+  'Sierra Nevada de Santa Marta',
+  'Minca',
+  'Ciudad Perdida - Teyuna',
+  'Quinta de San Pedro Alejandrino',
+  'Centro Histórico de Santa Marta',
+  'Museo del Oro Tairona',
+  'Pueblo Indígena Chairama',
+  'Malecón de Santa Marta',
+  'Cerro Ziruma',
+  'Cascadas de Marinka, Minca',
+  'Acuario y Museo del Mar del Rodadero',
+  'La Puerta',
+  'Donde Chucho',
+  'La Brisa Loca Rooftop',
+  'El Mirador, Taganga',
+];
+
 export default function LugaresTuristicosPage() {
   return (
     <>
+      <JsonLd
+        data={pageJsonLd({
+          type: 'CollectionPage',
+          path: '/lugares-turisticos',
+          name: 'Lugares turísticos en Santa Marta',
+          description:
+            'Playas, parques naturales, sitios históricos y culturales, sitios de interés y vida nocturna cerca de los alojamientos de Vaivén en Santa Marta.',
+          extra: {
+            about: { '@type': 'City', name: 'Santa Marta', address: { '@type': 'PostalAddress', addressCountry: 'CO' } },
+            mainEntity: {
+              '@type': 'ItemList',
+              numberOfItems: PLACES.length,
+              itemListElement: PLACES.map((name, index) => ({
+                '@type': 'ListItem',
+                position: index + 1,
+                item: { '@type': 'TouristAttraction', name },
+              })),
+            },
+          },
+        })}
+      />
       <header className='sticky top-0 z-50'>
         <Menu />
       </header>
@@ -48,8 +99,10 @@ export default function LugaresTuristicosPage() {
               Lugares Turísticos
             </h1>
             <p className='mx-auto mt-2 max-w-2xl text-default-500'>
-              Naturaleza, cultura, historia y vida nocturna: todo lo que puedes
-              vivir alrededor de tu próximo alojamiento en Santa Marta.
+              Los mejores lugares turísticos de Santa Marta son sus playas (Playa
+              Blanca, Bahía Concha, Taganga), el Parque Tayrona, la Sierra Nevada,
+              Minca y Ciudad Perdida. Aquí los encuentras por categoría, cerca de
+              tu próximo alojamiento.
             </p>
           </div>
 

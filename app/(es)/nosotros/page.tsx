@@ -16,6 +16,8 @@ import ScrollLine from '@/components/effects/ScrollLine';
 import { spaceGrotesk } from '@/lib/fonts';
 import { pageMetadata } from '@/lib/seo';
 import { SHOW_CONTACT_CTA } from '@/lib/site';
+import JsonLd from '@/components/seo/JsonLd';
+import { ORGANIZATION_ID, pageJsonLd } from '@/lib/structuredData';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Nosotros',
@@ -99,6 +101,21 @@ const SectionHeading = ({ eyebrow, title }: { eyebrow: string; title: string }) 
 export default function NosotrosPage() {
   return (
     <>
+      <JsonLd
+        data={pageJsonLd({
+          type: 'AboutPage',
+          path: '/nosotros',
+          name: 'Quiénes somos: Vaivén – Cortas Estadías',
+          description:
+            'Vaivén es la marca de cortas estadías de AR Soluciones Inmobiliarias S.A.S., con más de 12 años administrando propiedades en Colombia.',
+          extra: {
+            mainEntity: {
+              '@id': ORGANIZATION_ID,
+              employee: TEAM.map((member) => ({ '@type': 'Person', name: member.name, jobTitle: member.role })),
+            },
+          },
+        })}
+      />
       <header className='sticky top-0 z-50'>
         <Menu />
       </header>

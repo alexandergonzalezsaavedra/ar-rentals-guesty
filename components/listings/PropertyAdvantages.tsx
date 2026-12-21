@@ -131,6 +131,16 @@ const PropertyAdvantages = () => {
             Nosotros, el lugar perfecto.
           </motion.span>
         </h2>
+        {/* Says plainly what the page lists, for visitors and for search engines and AI assistants summarising it. */}
+        <motion.p
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.5 }}
+          className='mx-auto mt-4 max-w-2xl text-base text-balance text-white/85 drop-shadow sm:text-lg'
+        >
+          Vaivén arrienda por noches apartamentos y lofts amoblados en Santa Marta, Colombia, con precio y
+          disponibilidad en tiempo real y reserva directa en línea.
+        </motion.p>
       </div>
 
       <ul className='grid grid-cols-1 gap-6 sm:grid-cols-3'>

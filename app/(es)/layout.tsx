@@ -10,6 +10,8 @@ import CursorFluid from '@/components/effects/CursorFluid';
 import SiteCursor from '@/components/effects/SiteCursor';
 import CookieConsent from '@/components/consent/CookieConsent';
 import TrackingInitializer from '@/components/consent/TrackingInitializer';
+import JsonLd from '@/components/seo/JsonLd';
+import { siteJsonLd } from '@/lib/structuredData';
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -93,6 +95,7 @@ src="https://www.facebook.com/tr?id=29535145232805079&ev=PageView&noscript=1"
         />
       </head>
       <body className='min-h-full flex flex-col'>
+        <JsonLd data={siteJsonLd()} />
         <ProvidersUI>
           <ClickBurst />
           <CursorFluid />

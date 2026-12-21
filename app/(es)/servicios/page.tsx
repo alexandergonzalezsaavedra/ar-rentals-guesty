@@ -35,6 +35,8 @@ import ScrollLine from '@/components/effects/ScrollLine';
 import { spaceGrotesk } from '@/lib/fonts';
 import { pageMetadata } from '@/lib/seo';
 import { SHOW_CONTACT_CTA } from '@/lib/site';
+import JsonLd from '@/components/seo/JsonLd';
+import { ORGANIZATION_ID, pageJsonLd } from '@/lib/structuredData';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Servicios para propietarios',
@@ -152,6 +154,32 @@ const Eyebrow = ({ children }: { children: React.ReactNode }) => (
 export default function ServiciosPage() {
   return (
     <>
+      <JsonLd
+        data={pageJsonLd({
+          type: 'WebPage',
+          path: '/servicios',
+          name: 'Servicios para propietarios',
+          description:
+            'Administración integral de inmuebles para cortas estadías en Santa Marta: precios dinámicos, marketing, fotografía, limpieza, check-in y publicación en Airbnb y Booking.com.',
+          extra: {
+            mainEntity: {
+              '@type': 'Service',
+              name: 'Administración de inmuebles para cortas estadías',
+              serviceType: 'Administración de propiedades de alquiler vacacional',
+              provider: { '@id': ORGANIZATION_ID },
+              areaServed: { '@type': 'City', name: 'Santa Marta' },
+              audience: { '@type': 'Audience', audienceType: 'Propietarios de inmuebles' },
+              hasOfferCatalog: {
+                '@type': 'OfferCatalog',
+                name: 'Servicios incluidos y opcionales',
+                itemListElement: [...INCLUDED.map(({ label }) => label), ...EXTRAS.map(({ title }) => title)].map(
+                  (name) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: name.replace(/\.$/, '') } }),
+                ),
+              },
+            },
+          },
+        })}
+      />
       <header className='sticky top-0 z-50'>
         <Menu />
       </header>
@@ -173,8 +201,9 @@ export default function ServiciosPage() {
               Nuestros servicios
             </h1>
             <p className='mx-auto mt-4 max-w-2xl text-lg text-balance text-default-600 sm:text-xl'>
-              Si eres propietario, nos encargamos de todo lo que necesita tu inmueble para recibir huéspedes y generar
-              ingresos.
+              Vaivén administra apartamentos de propietarios en Santa Marta para arriendo por noches: los publica en
+              Airbnb y Booking.com, fija precios dinámicos y se encarga de la limpieza, el check-in y la atención al
+              huésped. Si eres propietario, nos ocupamos de todo lo que necesita tu inmueble para generar ingresos.
             </p>
           </section>
 

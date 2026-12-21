@@ -27,6 +27,8 @@ import { CONSENT_COPY } from '@/components/consent/cookieSettings';
 import { CONSENT_CATEGORIES, REQUIRED_CATEGORIES } from '@/lib/storage';
 import { spaceGrotesk } from '@/lib/fonts';
 import { pageMetadata } from '@/lib/seo';
+import JsonLd from '@/components/seo/JsonLd';
+import { pageJsonLd } from '@/lib/structuredData';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Términos y condiciones',
@@ -39,6 +41,8 @@ const COMPANY = 'AR SOLUCIONES INMOBILIARIAS S.A.S.';
 const DATA_EMAIL = 'protecciondedatosari@arinmobiliaria.com.co';
 const DATA_ADDRESS = 'Calle 113 No. 7 – 80, Piso 18, Torre AR, Bogotá D.C.';
 const UPDATED_AT = 'octubre de 2026';
+/** The same date for machines: change both together. */
+const UPDATED_AT_ISO = '2026-10';
 
 // Structure taken from the AR Construcciones legal note, rewritten for short
 // stays: clauses about selling new homes (built areas, social-interest
@@ -116,6 +120,16 @@ Las comodidades, la dotación y las características de las propiedades pueden m
 export default function TerminosCondicionesPage() {
   return (
     <>
+      <JsonLd
+        data={pageJsonLd({
+          type: 'WebPage',
+          path: '/terminos-y-condiciones',
+          name: 'Términos y condiciones',
+          description:
+            'Condiciones de reserva y estadía, pagos, propiedad horizontal, política de cookies y tratamiento de datos personales de Vaivén.',
+          extra: { dateModified: UPDATED_AT_ISO },
+        })}
+      />
       <header className='sticky top-0 z-50'>
         <Menu />
       </header>

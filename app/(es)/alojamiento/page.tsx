@@ -5,6 +5,10 @@ import Menu from '@/components/menu/Menu';
 import PropertyListings from '@/components/listings/PropertyListings';
 import PageBreadcrumbs from '@/components/breadcrumbs/PageBreadcrumbs';
 import FloatingWhatsapp from '@/components/contact/FloatingWhatsapp';
+import JsonLd from '@/components/seo/JsonLd';
+import { listProperties } from '@/lib/catalog';
+import { isInDestination, propertyPath } from '@/lib/properties';
+import { itemListJsonLd, pageJsonLd } from '@/lib/structuredData';
 
 function destinationFrom(searchParams: Record<string, string | string[] | undefined>): string | undefined {
   const destination = searchParams.destino;
@@ -28,9 +32,29 @@ export default async function AlojamientoPage(
 ) {
   const searchParams = await props.searchParams;
   const city = destinationFrom(searchParams);
+  const place = city ?? 'Colombia';
+  const properties = (await listProperties()).filter((property) => !city || isInDestination(property, city));
 
   return (
     <>
+      <JsonLd
+        data={pageJsonLd({
+          type: 'CollectionPage',
+          path: city ? `/alojamiento?destino=${encodeURIComponent(city)}` : '/alojamiento',
+          name: `Alojamiento en ${place} para estadías cortas`,
+          description: `Apartamentos y lofts amoblados para arriendo por noches en ${place}, con precio y disponibilidad en tiempo real.`,
+          extra: {
+            mainEntity: itemListJsonLd(
+              properties.map((property) => ({
+                type: 'VacationRental',
+                name: property.title,
+                path: propertyPath(property),
+                image: property.picture.regular,
+              })),
+            ),
+          },
+        })}
+      />
       <header className='sticky top-0 z-50'>
         <Menu />
       </header>
