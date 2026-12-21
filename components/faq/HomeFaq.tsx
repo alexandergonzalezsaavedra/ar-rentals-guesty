@@ -12,7 +12,7 @@ export const HOME_FAQ: { question: string; answer: string }[] = [
   {
     question: '¿Qué es Vaivén?',
     answer:
-      'Vaivén es la marca de cortas estadías de AR Soluciones Inmobiliarias S.A.S.: arrienda por noches apartamentos y lofts amoblados en Santa Marta, Colombia, con reserva directa en línea y atención personalizada antes, durante y después de la estadía. Tiene más de 12 años de experiencia en administración de inmuebles y estatus de Súper Anfitrión.',
+      'Vaivén es una empresa de cortas estadías que arrienda por noches apartamentos y lofts amoblados en Santa Marta, Colombia, con reserva directa en línea y atención personalizada antes, durante y después de la estadía. Tiene más de 12 años de experiencia en administración de inmuebles y estatus de Súper Anfitrión.',
   },
   {
     question: '¿Dónde están los alojamientos de Vaivén?',

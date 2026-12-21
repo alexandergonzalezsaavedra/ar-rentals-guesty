@@ -22,7 +22,7 @@ import { ORGANIZATION_ID, pageJsonLd } from '@/lib/structuredData';
 export const metadata: Metadata = pageMetadata({
   title: 'Nosotros',
   description:
-    'Vaivén, la marca de cortas estadías de AR Soluciones Inmobiliarias: más de 12 años administrando propiedades con atención personalizada en cada estancia.',
+    'Vaivén – Cortas Estadías: más de 12 años administrando propiedades con atención personalizada en cada estancia.',
   path: '/nosotros',
 });
 
@@ -107,7 +107,7 @@ export default function NosotrosPage() {
           path: '/nosotros',
           name: 'Quiénes somos: Vaivén – Cortas Estadías',
           description:
-            'Vaivén es la marca de cortas estadías de AR Soluciones Inmobiliarias S.A.S., con más de 12 años administrando propiedades en Colombia.',
+            'Vaivén es una empresa de cortas estadías en Santa Marta, con más de 12 años administrando propiedades en Colombia.',
           extra: {
             mainEntity: {
               '@id': ORGANIZATION_ID,
@@ -137,8 +137,8 @@ export default function NosotrosPage() {
               ¿Quiénes somos?
             </h1>
             <p className='mx-auto mt-4 max-w-3xl text-lg text-balance text-default-600 sm:text-xl'>
-              <strong className='font-semibold text-foreground'>Vaivén – Cortas Estadías</strong> es la marca de AR
-              Soluciones Inmobiliarias que abarca la línea de administración de propiedades para cortas estadías.
+              <strong className='font-semibold text-foreground'>Vaivén – Cortas Estadías</strong> es una empresa de
+              administración de propiedades para cortas estadías en Santa Marta.
             </p>
           </section>
 

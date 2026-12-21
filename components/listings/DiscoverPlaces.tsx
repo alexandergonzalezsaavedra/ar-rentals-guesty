@@ -33,7 +33,7 @@ const PLACES: Place[] = [
     label: 'Vida nocturna',
   },
   {
-    src: '/home/lugares-por-descubrir/Destinos-AR-Rentals-7.jpg',
+    src: '/home/lugares-por-descubrir/destinos-destacados.jpg',
     label: 'Destinos destacados',
   },
 ];

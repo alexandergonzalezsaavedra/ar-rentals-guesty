@@ -37,14 +37,14 @@ export const metadata: Metadata = pageMetadata({
   path: '/terminos-y-condiciones',
 });
 
-const COMPANY = 'AR SOLUCIONES INMOBILIARIAS S.A.S.';
-const DATA_EMAIL = 'protecciondedatosari@arinmobiliaria.com.co';
-const DATA_ADDRESS = 'Calle 113 No. 7 – 80, Piso 18, Torre AR, Bogotá D.C.';
+const COMPANY = 'VAIVÉN – CORTAS ESTADÍAS';
+const DATA_EMAIL = 'contacto@vaivencol.com';
+const DATA_ADDRESS = 'Carrera 2 # 20 – 134, Playa Salguero, Santa Marta, Colombia';
 const UPDATED_AT = 'octubre de 2026';
 /** The same date for machines: change both together. */
 const UPDATED_AT_ISO = '2026-10';
 
-// Structure taken from the AR Construcciones legal note, rewritten for short
+// Structure taken from a standard legal note, rewritten for short
 // stays: clauses about selling new homes (built areas, social-interest
 // housing, construction stages, licenses, parking per project) don't apply
 // here and were left out. Pending legal review.

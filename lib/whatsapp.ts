@@ -1,4 +1,4 @@
-// AR Rentals' contact line (same number shown in the footer).
+// Vaivén's contact line (same number shown in the footer).
 const WHATSAPP_NUMBER = '573115066327';
 
 /** Opens a WhatsApp chat with the team, with a general greeting. */

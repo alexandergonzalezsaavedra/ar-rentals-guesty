@@ -1,6 +1,6 @@
 const { heroui } = require('@heroui/theme');
 
-// AR Rentals palette. The same six colors are also available as plain
+// Vaivén palette. The same six colors are also available as plain
 // Tailwind colors (bg-sierra, text-arena-tostada…) via @theme in
 // app/globals.css — keep both in sync.
 //

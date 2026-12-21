@@ -35,12 +35,11 @@ export function siteJsonLd(): JsonLd {
         '@id': ORGANIZATION_ID,
         name: SITE_NAME,
         alternateName: [`${SITE_NAME} – ${SITE_TAGLINE}`, 'Vaiven', 'Vaivén Cortas Estadías'],
-        legalName: 'AR Soluciones Inmobiliarias S.A.S.',
         url: SITE_URL,
         logo: absolute('/logo-positivo-vaiven.png'),
         image: absolute('/og-vaiven.jpg'),
         description:
-          'Vaivén es la marca de cortas estadías de AR Soluciones Inmobiliarias S.A.S.: apartamentos y lofts amoblados para arriendo por noches en Santa Marta, Colombia, con reserva directa en línea y atención personalizada antes, durante y después de la estadía.',
+          'Vaivén – Cortas Estadías ofrece apartamentos y lofts amoblados para arriendo por noches en Santa Marta, Colombia, con reserva directa en línea y atención personalizada antes, durante y después de la estadía.',
         slogan: SITE_TAGLINE,
         telephone: CONTACT.phone,
         email: CONTACT.email,
